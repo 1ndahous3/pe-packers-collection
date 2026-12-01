@@ -150,6 +150,7 @@ See [sources and research notes](sources.md) for public collections, acquisition
 | Xenolith | PE packer |  | Project / product | [Repository](https://github.com/HHT0rro/Xenolith); [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/packer_Xenolith.2.sg) |
 | XOR_Crypter | Encryption / runtime loader |  | Project / product | [Repository](https://github.com/rootm0s/Protectors); [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/cryptor_XOR_Crypter.2.sg) |
 | xor_packer | PE packer |  | Project / product | [Repository](https://github.com/eternaleclipse/xor_packer); [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/packer_xor_packer.2.sg) |
+| ZipWorx SecureEXE | Executable compression and protection |  | Archived Windows installer | [Archived vendor installer](https://web.archive.org/web/20060221231624id_/http://www.zipworx.com:80/downloads/ZipWorxSecureEXESetup.exe) · [Product description](https://gosoftware.org/zipworx-secureexe_software/) |
 
 ## Partially known packers
 
