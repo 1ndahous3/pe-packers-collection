@@ -49,7 +49,11 @@ The disc README identifies **SUN** as the programming/reversing collection and *
 | `Protectors/` | [tElock 0.98](packers/telock/), [PeX 0.99](packers/pex/), PESpin 1.304, yC 1.3, yP 1.02; also ASProtect, Armadillo, Obsidium, Themida and VMProtect distributions. |
 | `Unpackers/`, `EXE Tools/`, `Debuggers/` | QuickUnpack 2.1, QuickUnpack DLL 1.2, ap0x Unpackers Pack + SDK, ReloX 1.0, TLS Analyser with source, LordPE, PE Tools, OllyScript BIG Collection and OllyDbg plugins. |
 
-DVD additions for existing families are recorded in [ASPack](packers/aspack/README.md), [PECompact](packers/pecompact/README.md), [NSPack](packers/nspack/README.md), [MEW](packers/mew/README.md), [Packman](packers/packman/README.md), [RLPack](packers/rlpack/README.md), [PESpin](packers/pespin/README.md) and [WWPack32](packers/wwpack32/README.md). Other distributions above remain acquisition leads. Version/edition labels are acquisition leads; verify tool identity before changing the index. In particular, PKLITE 1.50 is distinct from PKLITE32, and QuickPack 0.1 has not been identified with the index's QuickPack NT.
+The source in `ANALYZE_L@B/Packers/QuickPack 0.1.rar` identifies the tool as QuickPack NT 0.1 alpha. The archive contains `qpack.asm` and `qpack.exe`. The same DVD directory includes the dePack Delphi project, the Simple Pack 1.3 Final assembly project and PCPEC with its WinHelp manual. [SUN DVD](https://archive.org/details/cracklb-2010)
+
+The MSLRH 0.31 changelog in `ANALYZE_L@B/Protectors/MSLRHv0.31.rar` documents code encryption and signature spoofing. PEiD lists a 0.32a variant that imitates NeoLite. [SUN DVD](https://archive.org/details/cracklb-2010) · [PEiD entry](https://github.com/packing-box/peid/blob/2ade4abe6434b0dc884009034c54955eb0177700/src/peid/db/userdb.txt#L7526)
+
+DVD additions for existing families are recorded in [ASPack](packers/aspack/README.md), [PECompact](packers/pecompact/README.md), [NSPack](packers/nspack/README.md), [MEW](packers/mew/README.md), [Packman](packers/packman/README.md), [RLPack](packers/rlpack/README.md), [PESpin](packers/pespin/README.md) and [WWPack32](packers/wwpack32/README.md). Other distributions above remain acquisition leads. Version/edition labels are acquisition leads; verify tool identity before changing the index. PKLITE 1.50 is distinct from PKLITE32.
 
 The DVD binaries for FSG 2.0, MEW 11 SE 1.2 and PE-PaCK 1.0 match the retained tools. Despite its 0.39 archive name, the UPack package contains the existing 0.399 CLI and 0.39final English GUI. Language variants and UPX frontends/scramblers do not add a new packer version. Use the official downloads for [UPX 1.25 and 3.04](packers/upx/README.md#versions-and-fixtures) and [Petite 2.2](packers/petite/README.md#versions-and-fixtures); these versions do not require DVD recovery. [NeoLite 2.0 trial](packers/neolite/README.md) is also available directly from SAC and Infania as identical `neolte20.zip` distributions; its tools were obtained there without using the DVD. The same applies to [PKLITE32 1.1 shareware](packers/pklite32/README.md): both mirrors supply identical `pkl3211.exe` distributions.
 
@@ -75,6 +79,9 @@ A matching version label is not enough to replace a distribution: compare the to
 
 ## Identity decisions
 
+- `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
+- An unpacking script covers Poly!Crypt 2.8. Its relationship to JLabSoftware PolyCrypt PE is unresolved. [Poly!Crypt 2.8 analysis script](https://github.com/xshows/ollydbg-script/blob/a6900722c747719ffe312dddd0ad2fa12b8ac97b/Poly%21Crypt/Poly%21Crypt%202.8%20OEP%20Finder.txt)
+
 - **XComp / XPack:** related JoKo products share a cited download source in the [PIEtrace paper](https://www.cs.purdue.edu/homes/xyzhang/Comp/ase2013-kwon.pdf). Keep one family and record the actual tool per case. The DOS XPack attributed to Jauming Tseng is separate.
 - **Code Virtualizer:** merge the Code Virtualizer and Oreans CodeVirtualizer labels. **DBPE / PE Lock Phantasm:** merge the Ding Boy labels based on the `dbpe12.zip` reference and overlapping versions; keep PELock and PELOCKnt separate.
 - **Sentinel LDK, Protection Plus and VMProtect:** group their edition/SDK labels by product family. A managed edition or SDK signature alone does not prove native packing functionality.
@@ -85,6 +92,10 @@ A matching version label is not enough to replace a distribution: compare the to
 OllyDbg folder names can mislead: `NPack 1.1 OEP Finder` is under `NsPack/`; `SoftSentry/` also contains Stone's scripts; Gie-Protector is under `G!X Protector/`; FakeSigner is under `DotFix NiceProtect/`. The ExeShield script names ARM Protector 0.1 and does not resolve the ExeShield namesakes. Attribute scripts by their contents.
 
 ## Scope decisions
+
+F-Secure documents PeCancer on malware samples. A general-purpose distribution or a benign reference case would establish its relevance to this collection. [F-Secure on PeCancer](https://www.f-secure.com/v-descs/packed-w32-pecan-a)
+
+DIET, LZEXE and F-XLOCK appear in UNP's DOS documentation. Doctor Web describes FLY-CODE as an unpacking technology. [UNP author's supported formats](https://bencastricum.nl/unp/) · [Doctor Web technology overview](https://st.drweb.com/static/new-www/files/2012/20_years_270x210mm_en.pdf)
 
 | Excluded material | Reason |
 | --- | --- |
