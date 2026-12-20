@@ -1,26 +1,24 @@
 # PEBundle
 
-[Bitsum overview](https://bitsum.com/pebundle.htm) · [Archived 3.20 trial](https://web.archive.org/web/20060116215518id_/http://www.bitsum.com/files/pebsetup.zip) · [Original ZIP](tools/3.20-trial/pebsetup.zip)
+[Bitsum overview](https://bitsum.com/pebundle.htm) · [Archived trial](https://web.archive.org/web/20060116215518id_/http://www.bitsum.com/files/pebsetup.zip) · [Original ZIP](tools/3.20-trial/pebsetup.zip) · [SUN DVD catalog](https://archive.org/details/cracklb-2010)
 
-PEBundle attaches files to a host EXE. The two command-line tools support extraction to disk and in-memory DLL bundling. A DLL serves as a module in these tests.
+PEBundle combines a host EXE with one or more files. The DLL in each test is a dependency or bundled file, never a standalone output.
 
 ## Versions and fixtures
 
-| Version | x86 EXE + DLL | amd64 EXE + DLL |
+| Build | x86 EXE + DLL | amd64 EXE + DLL |
 | --- | --- | --- |
-| [3.20 trial](tools/3.20-trial/bin/) | Both tools stopped before bundling | Both tools stopped before bundling |
+| [3.20 trial](tools/3.20-trial/bin/) | Expired evaluation, exit 10 | Expired evaluation, exit 10 |
+| 3.20 modified (SUN DVD) | [In-memory bundles pass](packed-fixtures/3.20-modified/fixture-x86-exe/) | Both generated wrappers failed with `0xc0000005` |
 
-Both tools reported an expired evaluation and returned exit code 10. The host and module stayed byte-identical to their inputs. Architecture support and bundled execution remain unverified.
+**The retained EXEs come from an unofficial modified build.** The DVD labels it as cracked. Both CLI files differ from the Bitsum trial. Only the trial tools are stored here. The modified tools and their outputs were run in offline QEMU guests with no shared folders. Results apply to ReactOS, with native Windows execution unverified.
 
-An additional x86 [bundle control](../molebox/bundle/) passed normal execution, data and marker checks, `--wait` and `--dll-wait` with its external files. Both tools stopped at the same check with that host. No packed files were retained.
+- `basic.exe` bundles the shared DLL with the stock EXE. The EXE does not call the DLL.
+- `dynamic.exe` loads `basic.dll` by name and checks the callback names against ordinals 3 and 4.
+- `import.exe` links against the shared `basic.lib` and calls the DLL through its imports.
+
+All three passed normal and `--wait` runs without an external DLL. Both dependent hosts also passed `--dll-wait`. Each marker occurs twice in the packed bytes.
 
 ## Building and packing
 
-The archived ZIP contains `pebsetup.msi`. The two console tools and their local dependencies were extracted without system installation. See `PEBUNDLE.CHM` in the MSI for command-line usage.
-
-Run each command on a fresh pair of temporary copies of the shared EXE and DLL of the same architecture. The first argument is the host to modify.
-
-```text
-pebc.exe fixture.exe fixture.dll
-pebmemc.exe fixture.exe fixture.dll
-```
+The [host sources](bundle/) reuse the shared EXE code and markers. See the [test notes](internals.md) for the build, controls, packing procedure and limitations.
