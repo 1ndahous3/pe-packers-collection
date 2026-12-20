@@ -9,9 +9,9 @@ PEBundle combines a host EXE with one or more files. The DLL in each test is a d
 | Build | x86 EXE + DLL | amd64 EXE + DLL |
 | --- | --- | --- |
 | [3.20 trial](tools/3.20-trial/bin/) | Expired evaluation, exit 10 | Expired evaluation, exit 10 |
-| 3.20 modified (SUN DVD) | [In-memory bundles pass](packed-fixtures/3.20-modified/fixture-x86-exe/) | Both generated wrappers failed with `0xc0000005` |
+| [3.20 modified (SUN DVD)](tools/3.20-modified/bin/) | [In-memory bundles pass](packed-fixtures/3.20-modified/fixture-x86-exe/) | Both generated wrappers failed with `0xc0000005` |
 
-**The retained EXEs come from an unofficial modified build.** The DVD labels it as cracked. Both CLI files differ from the Bitsum trial. Only the trial tools are stored here. The modified tools and their outputs were run in offline QEMU guests with no shared folders. Results apply to ReactOS, with native Windows execution unverified.
+**The SUN DVD build is unofficial and labeled as cracked.** Its two CLI executables differ from the Bitsum trial. The three DLLs are unchanged copies from the trial. The modified tools and their outputs were tested only in offline ReactOS guests under QEMU with no shared folders.
 
 - `basic.exe` bundles the shared DLL with the stock EXE. The EXE does not call the DLL.
 - `dynamic.exe` loads `basic.dll` by name and checks the callback names against ordinals 3 and 4.

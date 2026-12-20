@@ -15,9 +15,9 @@ With `basic.dll` beside each host, the normal output is the DLL success line fol
 
 The original ZIP contains `pebsetup.msi` and the manual `PEBUNDLE.CHM`. On Windows, both trial tools returned 10 before changing any input. The [Woodmann archive](https://archive.org/details/woodmann.com-Collaborative-Tools-Archive) contains the same ZIP byte for byte.
 
-Tests of the modified build used disposable, network-disconnected QEMU guests. The x86 guest ran the packers. Fresh x86 and amd64 guests tested the corresponding outputs. Both original EXEs passed normal and wait checks in their respective guests.
+The [modified tool directory](tools/3.20-modified/bin/) contains both CLI executables and the three DLLs used in the tests. Copy the directory as a unit into a disposable offline x86 guest. The original tests used QEMU without shared folders and fresh x86 and amd64 guests for the corresponding outputs. Both original EXEs passed normal and wait checks.
 
-For the in-memory cases, the first argument to `pebmemc.exe` is a disposable copy of the host and the second is the unchanged `basic.dll`. The default settings were used. Test each result in a clean guest without the packer or an external DLL.
+All retained fixtures were generated with the modified `pebmemc.exe` and default settings. The first argument is a disposable copy of the host and the second is the unchanged `basic.dll`. Test each result in a clean guest without the packer or an external DLL.
 
 - Normal execution must return zero and print the expected success lines.
 - `--wait` must print those same lines and stay active. On the additional hosts, `--dll-wait` must print only the DLL success line and stay active. The test stopped waiting processes after 3.4 seconds.
