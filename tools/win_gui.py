@@ -77,3 +77,35 @@ def startup_info():
 
 u.GetParent.argtypes = [w.HWND]
 u.GetParent.restype = w.HWND
+
+
+def wait_for(process, probe, description, timeout=10):
+    """Poll a packer window or control, bounded by its owner and a deadline."""
+    deadline = time.monotonic() + timeout
+    while process.poll() is None and time.monotonic() < deadline:
+        result = probe()
+        if result:
+            return result
+        time.sleep(0.05)
+    raise RuntimeError(f"Did not see {description} (process exit={process.poll()})")
+
+
+def choose_file(process, path):
+    """Fill the standard Open dialog of this process after its shell view loads."""
+    def find_dialog():
+        for window in windows(process.pid):
+            if class_name(window) != "#32770":
+                continue
+            items = controls(window)
+            if ((1121, "SHELLDLL_DefView") in items and (1148, "Edit") in items
+                    and (1, "Button") in items and u.IsWindowEnabled(window)):
+                return window, items
+
+    dialog, items = wait_for(process, find_dialog, "the Open dialog")
+    filename = c.create_unicode_buffer(str(path.resolve()))
+    edit = items[1148, "Edit"]
+    message(edit, 0x0C, 0, c.addressof(filename))  # WM_SETTEXT
+    if caption(edit) != filename.value:
+        raise RuntimeError("The Open dialog did not accept the fixture path")
+    u.PostMessageW(items[1, "Button"], 0xF5, 0, 0)  # BM_CLICK
+    wait_for(process, lambda: dialog not in windows(process.pid), "the Open dialog closing")
