@@ -8,3 +8,9 @@ Reusable PE analysis utilities and collection checks:
 - [win_gui.py](win_gui.py) — bounded Win32 messages and PID-owned window enumeration used by packer GUI drivers.
 
 Baseline build and verification helpers live in [fixtures/scripts](../fixtures/scripts); packer-specific helpers stay in their packer directories. Document each utility's dependencies, arguments and examples in its docstring and `--help`.
+
+## Native application bundles
+
+[bundle_checks.py](bundle_checks.py) supports packer-specific generators on Windows x64. Generation uses Python 3, Visual Studio with MSVC x86/x64 tools and a Windows 10 or later SDK. Verification of retained outputs only needs Python. Run the commands in each packer's README.
+
+Each architecture has a stock EXE and an additional host built from the [DLL control](../packers/pebundle/bundle/dynamic.c) and the shared EXE sources. The control must fail without `basic.dll` and print both success lines with the DLL. The generator tests fresh output copies in temporary profiles, checks `--wait` and `--dll-wait`, and compares extracted inputs to the originals. Verification rechecks the stock EXE and DLL bytes, host architecture and runtime behavior without rebuilding the host.

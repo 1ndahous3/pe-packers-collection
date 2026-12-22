@@ -1,0 +1,167 @@
+"""Build and check native application bundles on Windows. Python standard library only.
+
+Generators supply a pack function taking (input_dir, exe_name, output_file).
+Only packages made from this collection's own EXE/DLL inputs are supported.
+Verification uses fresh directories and a bounded Windows job for each launch.
+"""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+import fixture_checks as checks
+
+EXE = b"pe-fixture:basic-exe:ok\n"
+DLL = b"pe-fixture:basic-dll:ok\n"
+
+
+def build_host(arch, work):
+    """Compile the shared LoadLibrary control with MSVC, without changing the baseline."""
+    import winreg
+    vswhere = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+    locations = subprocess.check_output(
+        [vswhere, "-all", "-prerelease", "-products", "*", "-property", "installationPath", "-utf8"]
+    ).decode("utf-8-sig").splitlines()
+    platform = "x64" if arch == "amd64" else "x86"
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows Kits\Installed Roots") as key:
+        sdk = Path(winreg.QueryValueEx(key, "KitsRoot10")[0])
+    def latest(paths):
+        return max(paths, key=lambda p: tuple(int(n) for n in p.name.split(".")))
+    vc = latest(p for base in locations for p in (Path(base) / "VC/Tools/MSVC").glob("*")
+                if (p / "bin/Hostx64" / platform / "cl.exe").is_file())
+    inc = latest(p for p in (sdk / "Include").glob("10.*")
+                 if (p / "um/windows.h").is_file() and (sdk / "Lib" / p.name / "um" / platform / "kernel32.lib").is_file())
+    src = checks.ROOT / "fixtures/src"
+    host = checks.ROOT / "packers/pebundle/bundle/dynamic.c"
+    entry = "BundleEntry@0" if arch == "x86" else "BundleEntry"
+    includes = [vc / "include", inc / "um", inc / "shared", inc / "ucrt"]
+    command = [vc / "bin/Hostx64" / platform / "cl.exe", "/nologo", "/std:c11", "/W4", "/WX",
+               "/utf-8", "/Od", "/Ob0", "/DNDEBUG", "/GS-", "/Zl", "/Oi-",
+               *["/I" + str(p) for p in includes], host, src / "basic_exe.c", src / "secrets.c",
+               "/Fe:host.exe", "/link", "/NODEFAULTLIB", "/INCREMENTAL:NO", "/DYNAMICBASE",
+               "/NXCOMPAT", "/FIXED:NO", "/MANIFEST:NO", "/OPT:NOREF", "/OPT:NOICF",
+               "/MERGE:.markx=.text", "/IGNORE:4254", "/ENTRY:" + entry, "/SUBSYSTEM:CONSOLE",
+               sdk / "Lib" / inc.name / "um" / platform / "kernel32.lib"]
+    result = checks.run(command, work, timeout=60, max_processes=12)
+    checks.require(result.returncode == 0, (result.stdout + result.stderr).decode(errors="replace"))
+    exe = work / "host.exe"
+    missing = checks.run([exe], work)
+    checks.require(missing.returncode == 10 and not missing.stdout, "Missing DLL control failed")
+    return exe
+
+
+def environment(work):
+    """Keep extraction and caches away from the user's existing application data."""
+    local = work / "AppData/Local"
+    roaming = work / "AppData/Roaming"
+    for folder in (local, roaming):
+        folder.mkdir(parents=True, exist_ok=True)
+    return dict(os.environ, USERPROFILE=str(work), APPDATA=str(roaming), LOCALAPPDATA=str(local),
+                TEMP=str(work), TMP=str(work))
+
+
+def exercise(package, argument, expected, inspect=None, max_processes=2):
+    with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
+        work = Path(directory)
+        app = work / "package.exe"
+        shutil.copyfile(package, app)
+        options = dict(cwd=work, env=environment(work), max_processes=max_processes,
+                       stdin=subprocess.DEVNULL)
+        if not argument:
+            run = checks.ISOLATED.run([str(app)], timeout=25, stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE, **options)
+            checks.require(run.returncode == 0 and not run.stderr and
+                           run.stdout.replace(b"\r\n", b"\n") == expected, f"Normal run failed: {run}")
+            return
+        stdout, stderr = work / "out.txt", work / "err.txt"
+        try:
+            with stdout.open("wb") as out, stderr.open("wb") as err:
+                with checks.ISOLATED.running([str(app), argument], stdout=out, stderr=err, **options) as proc:
+                    deadline = time.monotonic() + 20
+                    while proc.poll() is None and time.monotonic() < deadline:
+                        if stdout.read_bytes().replace(b"\r\n", b"\n") == expected:
+                            break
+                        time.sleep(0.05)
+                    checks.require(stdout.read_bytes().replace(b"\r\n", b"\n") == expected,
+                                   f"Missing readiness for {argument}: {stdout.read_bytes()!r}")
+                    try:
+                        proc.wait(timeout=2.25)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    else:
+                        raise ValueError(f"{argument} exited early: {proc.returncode}")
+                    checks.require(not stderr.stat().st_size and
+                                   stdout.read_bytes().replace(b"\r\n", b"\n") == expected,
+                                   f"Unexpected output for {argument}")
+                    if inspect:
+                        inspect(work)
+        finally:
+            # Job close terminates children asynchronously. Let Windows release their image handles.
+            time.sleep(0.35)
+
+
+def verify(package, arch, bundle, original=None, machine=None, max_processes=2):
+    source, ref = checks.reference(arch, "exe")
+    dll, _ = checks.reference(arch, "dll")
+    data = package.read_bytes()
+    info = checks.PE.inspect_pe(package)
+    checks.require(info["kind"] == "EXE" and data != source.read_bytes(), "Expected an EXE wrapper")
+    if machine:
+        checks.require(info["machine"] == machine, "Unexpected wrapper machine")
+    def inspect(work):
+        files = [p for p in work.rglob("*") if p.is_file()]
+        def recovered(name):
+            matches = [p for p in files if p.name.lower() == name]
+            checks.require(len(matches) == 1, f"Expected one extracted {name}, found {matches}")
+            return matches[0]
+        if bundle:
+            checks.require(recovered("basic.dll").read_bytes() == dll.read_bytes(), "Extracted DLL changed")
+            host = recovered("host.exe")
+            checks.require(checks.PE.inspect_pe(host)["machine"] == ref["pe"]["machine"],
+                           "Wrong dependency host architecture")
+            if original is not None:
+                checks.require(host.read_bytes() == original.read_bytes(), "Extracted host changed")
+        else:
+            checks.require(recovered("basic.exe").read_bytes() == source.read_bytes(), "Extracted EXE changed")
+    expected = DLL + EXE if bundle else EXE
+    exercise(package, "", expected, max_processes=max_processes)
+    exercise(package, "--wait", expected, inspect, max_processes)
+    if bundle:
+        exercise(package, "--dll-wait", DLL, inspect, max_processes)
+    visible = [m["id"] for m in ref["secrets"] if bytes.fromhex(m["hex"]) in data]
+    print(f"{arch}/{package.name}: PASS normal, wait, recovery, checksums; disk markers={visible}", flush=True)
+
+
+def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64")):
+    parser = argparse.ArgumentParser(description="Build or verify native Windows application bundles")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="directory for verified packages")
+    mode.add_argument("--verify-only", action="store_true", help="test the retained packages in fresh profiles")
+    args = parser.parse_args()
+    for arch in arches:
+        for bundle in (False, True):
+            name = "bundle.exe" if bundle else "packed.exe"
+            case = Path(version) / f"fixture-{arch}-exe" / name
+            if args.verify_only:
+                verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes)
+                continue
+            with tempfile.TemporaryDirectory(prefix="bundle-build-") as directory:
+                work = Path(directory)
+                inputs = work / "input"
+                inputs.mkdir()
+                source, _ = checks.reference(arch, "exe")
+                if bundle:
+                    source = build_host(arch, work)
+                    shutil.copyfile(checks.reference(arch, "dll")[0], inputs / "basic.dll")
+                shutil.copyfile(source, inputs / source.name)
+                if bundle:
+                    control = checks.run([inputs / source.name], inputs)
+                    checks.require(control.returncode == 0 and control.stdout.replace(b"\r\n", b"\n") == DLL + EXE
+                                   and not control.stderr, f"Dependency control failed: {control}")
+                package = work / name
+                pack(inputs, source.name, package)
+                verify(package, arch, bundle, source, machine, max_processes)
+                checks.publish(package.read_bytes(), args.output / case)
