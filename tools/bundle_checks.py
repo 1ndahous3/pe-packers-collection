@@ -106,7 +106,7 @@ def reporter_active(path):
 
 
 def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False,
-             launcher_args=(), detached=False, argument_prefix=""):
+             launcher_args=(), detached=False, argument_prefix="", expected_stderr=b""):
     with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
         work = Path(directory)
         app = work / "package.exe"
@@ -140,7 +140,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                     if not argument:
                         status = proc.wait(timeout=25)
                         output = read_output()
-                        checks.require(status == 0 and not stderr.stat().st_size and output == expected,
+                        checks.require(status == 0 and stderr.read_bytes() == expected_stderr and output == expected,
                                        f"Normal run failed: {status}, {output!r}, {stderr.read_bytes()!r}")
                         return
                     deadline = time.monotonic() + 20
@@ -161,7 +161,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                             pass
                         else:
                             raise ValueError(f"{argument} exited early: {proc.returncode}")
-                    checks.require(not stderr.stat().st_size and
+                    checks.require(stderr.read_bytes() == expected_stderr and
                                    read_output() == expected,
                                    f"Unexpected output for {argument}")
                     if inspect:
@@ -171,16 +171,22 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
             time.sleep(0.35)
 
 
-def verify(package, arch, bundle, original=None, machine=None, max_processes=2, **launch_options):
+def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
+           extracts=True, **launch_options):
     source, ref = checks.reference(arch, "exe")
     dll, _ = checks.reference(arch, "dll")
     data = package.read_bytes()
     info = checks.PE.inspect_pe(package)
     checks.require(info["kind"] == "EXE" and data != source.read_bytes(), "Expected an EXE wrapper")
-    if machine:
-        checks.require(info["machine"] == machine, "Unexpected wrapper machine")
+    expected_machine = machine or ref["pe"]["machine"]
+    checks.require(info["machine"] == expected_machine, "Unexpected wrapper machine")
     def inspect(work):
         files = [p for p in work.rglob("*") if p.is_file()]
+        if not extracts:
+            names = {"host.exe", "basic.exe", "basic.dll"}
+            checks.require(not any(p.name.lower() in names for p in files), "Unexpected extracted input")
+            return
+
         def recovered(name):
             matches = [p for p in files if p.name.lower() == name]
             checks.require(len(matches) == 1, f"Expected one extracted {name}, found {matches}")
@@ -200,7 +206,8 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2, 
     if bundle:
         exercise(package, "--dll-wait", DLL, inspect, max_processes, **launch_options)
     visible = [m["id"] for m in ref["secrets"] if bytes.fromhex(m["hex"]) in data]
-    print(f"{arch}/{package.name}: PASS normal, wait, recovery, checksums; disk markers={visible}", flush=True)
+    detail = "recovery" if extracts else "no input files on disk"
+    print(f"{arch}/{package.name}: PASS normal, wait, {detail}, checksums; disk markers={visible}", flush=True)
 
 
 def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"), **launch_options):
