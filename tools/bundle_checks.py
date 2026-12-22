@@ -63,23 +63,26 @@ def environment(work):
                 TEMP=str(work), TMP=str(work))
 
 
-def exercise(package, argument, expected, inspect=None, max_processes=2):
+def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None):
     with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
         work = Path(directory)
         app = work / "package.exe"
         shutil.copyfile(package, app)
         options = dict(cwd=work, env=environment(work), max_processes=max_processes,
                        stdin=subprocess.DEVNULL)
-        if not argument:
-            run = checks.ISOLATED.run([str(app)], timeout=25, stdout=subprocess.PIPE,
-                                      stderr=subprocess.PIPE, **options)
-            checks.require(run.returncode == 0 and not run.stderr and
-                           run.stdout.replace(b"\r\n", b"\n") == expected, f"Normal run failed: {run}")
-            return
+        command = [str(app)] + ([argument] if argument else [])
         stdout, stderr = work / "out.txt", work / "err.txt"
         try:
             with stdout.open("wb") as out, stderr.open("wb") as err:
-                with checks.ISOLATED.running([str(app), argument], stdout=out, stderr=err, **options) as proc:
+                with checks.ISOLATED.running(command, stdout=out, stderr=err, **options) as proc:
+                    if on_start:
+                        on_start(proc)
+                    if not argument:
+                        status = proc.wait(timeout=25)
+                        output = stdout.read_bytes().replace(b"\r\n", b"\n")
+                        checks.require(status == 0 and not stderr.stat().st_size and output == expected,
+                                       f"Normal run failed: {status}, {output!r}, {stderr.read_bytes()!r}")
+                        return
                     deadline = time.monotonic() + 20
                     while proc.poll() is None and time.monotonic() < deadline:
                         if stdout.read_bytes().replace(b"\r\n", b"\n") == expected:
@@ -103,7 +106,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2):
             time.sleep(0.35)
 
 
-def verify(package, arch, bundle, original=None, machine=None, max_processes=2):
+def verify(package, arch, bundle, original=None, machine=None, max_processes=2, on_start=None):
     source, ref = checks.reference(arch, "exe")
     dll, _ = checks.reference(arch, "dll")
     data = package.read_bytes()
@@ -127,15 +130,15 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2):
         else:
             checks.require(recovered("basic.exe").read_bytes() == source.read_bytes(), "Extracted EXE changed")
     expected = DLL + EXE if bundle else EXE
-    exercise(package, "", expected, max_processes=max_processes)
-    exercise(package, "--wait", expected, inspect, max_processes)
+    exercise(package, "", expected, max_processes=max_processes, on_start=on_start)
+    exercise(package, "--wait", expected, inspect, max_processes, on_start)
     if bundle:
-        exercise(package, "--dll-wait", DLL, inspect, max_processes)
+        exercise(package, "--dll-wait", DLL, inspect, max_processes, on_start)
     visible = [m["id"] for m in ref["secrets"] if bytes.fromhex(m["hex"]) in data]
     print(f"{arch}/{package.name}: PASS normal, wait, recovery, checksums; disk markers={visible}", flush=True)
 
 
-def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64")):
+def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"), on_start=None):
     parser = argparse.ArgumentParser(description="Build or verify native Windows application bundles")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="directory for verified packages")
@@ -146,7 +149,7 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
             name = "bundle.exe" if bundle else "packed.exe"
             case = Path(version) / f"fixture-{arch}-exe" / name
             if args.verify_only:
-                verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes)
+                verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes, on_start)
                 continue
             with tempfile.TemporaryDirectory(prefix="bundle-build-") as directory:
                 work = Path(directory)
@@ -163,5 +166,5 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
                                    and not control.stderr, f"Dependency control failed: {control}")
                 package = work / name
                 pack(inputs, source.name, package)
-                verify(package, arch, bundle, source, machine, max_processes)
+                verify(package, arch, bundle, source, machine, max_processes, on_start)
                 checks.publish(package.read_bytes(), args.output / case)
