@@ -93,6 +93,8 @@ A matching version label is not enough to replace a distribution: compare the to
 
 - **Software Compress** The Lite edition reported successful compression of the shared x86 EXE, which then exited with `0xc0000005`. The bundled guide reserves DLL compression for the Full edition.
 
+- **ANDpakk** ANDpakk2 0.18 produced an x86 EXE rejected with `0xc000007b`. A larger control build in the recommended size range failed with `0xc0000005`. The DLL output failed structural checks, and both amd64 inputs crashed the packer.
+
 ## Identity decisions
 
 The [PACKWIN rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/packer_PACKWIN.2.sg) labels 1.01p. Its [SAC link](https://www.sac.sk/download/pack/packwin.zip) contains 1.0, whose manual explicitly excludes PE. Likewise the [32LiTE 0.02d product page](https://ibsensoftware.com/products_32LiTE.html) describes DOS programs. Neither release establishes a PE packing workflow for the corresponding detector label.
