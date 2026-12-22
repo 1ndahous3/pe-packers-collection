@@ -91,10 +91,10 @@ import tempfile
 sys.dont_write_bytecode = True
 PACKER = Path(__file__).resolve().parent
 ROOT = PACKER.parents[1]
-WAIT_SPEC = importlib.util.spec_from_file_location(
-    "fixture_wait", ROOT / "fixtures/scripts/check_wait.py")
-WAIT_CHECK = importlib.util.module_from_spec(WAIT_SPEC)
-WAIT_SPEC.loader.exec_module(WAIT_CHECK)
+CHECK_SPEC = importlib.util.spec_from_file_location(
+    "fixture_checks", ROOT / "tools/fixture_checks.py")
+CHECK = importlib.util.module_from_spec(CHECK_SPEC)
+CHECK_SPEC.loader.exec_module(CHECK)
 DEFAULT_PACK_ARGS = ["-9", "--strip-relocs=0"]
 
 
@@ -111,19 +111,6 @@ def run(command, cwd, check=True):
     return result
 
 
-def check_execution(path, arch, kind):
-    if kind == "exe":
-        command = [str(path)]
-    else:
-        windows = Path(os.environ["WINDIR"])
-        native = "Sysnative" if (windows / "Sysnative/rundll32.exe").exists() else "System32"
-        host = windows / ("SysWOW64" if arch == "x86" else native) / "rundll32.exe"
-        command = [str(host), "./" + path.name + ",RunFixture"]
-    result = run(command, path.parent)
-    if result.stdout != f"pe-fixture:basic-{kind}:ok\n" or result.stderr:
-        raise ValueError(f"{path.name}: unexpected stdout/stderr")
-
-
 def generate_case(upx, flags, output, work, pe, arch, kind, verification, header_loss,
                   section_names, comparison):
     fixture_id = f"basic-{kind}-{arch}"
@@ -136,12 +123,12 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
     original, packed, restored = [work / f"{name}.{kind}"
                                   for name in ("original", "packed", "restored")]
     shutil.copyfile(source, original)
-    check_execution(original, arch, kind)
+    CHECK.normal(original, arch, kind, timeout=30)
     run([str(upx), "--no-env", "--no-progress", *flags,
          "-o", packed.name, original.name], work)
     run([str(upx), "--no-env", "-l", packed.name], work)
-    check_execution(packed, arch, kind)
-    WAIT_CHECK.check_fixture(packed, arch, kind)
+    CHECK.normal(packed, arch, kind, timeout=30)
+    CHECK.WAIT.check_fixture(packed, arch, kind)
     restored_bytes = None
     if verification == "legacy-pe":
         for option in ("-t", "-d"):
@@ -158,8 +145,8 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
         run([str(upx), "--no-env", "-t", packed.name], work)
         run([str(upx), "--no-env", "--no-progress", "-d",
              "-o", restored.name, packed.name], work)
-        check_execution(restored, arch, kind)
-        WAIT_CHECK.check_fixture(restored, arch, kind)
+        CHECK.normal(restored, arch, kind, timeout=30)
+        CHECK.WAIT.check_fixture(restored, arch, kind)
         original_pe, restored_pe = pe.inspect_pe(original), pe.inspect_pe(restored)
         for field in ("machine", "optional_header", "kind", "entry_point_rva", "exports"):
             if original_pe[field] != restored_pe[field]:
@@ -186,17 +173,17 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
             variant_bytes[section_offset:section_offset + 8] = f".probe{label}\0".encode("ascii")
             variant = work / f"variant{label}.{kind}"
             variant.write_bytes(variant_bytes)
-            check_execution(variant, arch, kind)
+            CHECK.normal(variant, arch, kind, timeout=30)
             target = work / f"variant{label}-packed.{kind}"
             run([str(upx), "--no-env", "--no-progress", *flags,
                  "-o", target.name, variant.name], work)
-            check_execution(target, arch, kind)
+            CHECK.normal(target, arch, kind, timeout=30)
             variants.append(target.read_bytes())
             if section_names:
                 recovered = work / f"variant{label}-restored.{kind}"
                 run([str(upx), "--no-env", "-t", target.name], work)
                 run([str(upx), "--no-env", "-d", "-o", recovered.name, target.name], work)
-                check_execution(recovered, arch, kind)
+                CHECK.normal(recovered, arch, kind, timeout=30)
                 if pe.inspect_pe(recovered)["sections"][0]["name"] != f".probe{label}":
                     raise ValueError("The original section name was not restored.")
         if header_loss:

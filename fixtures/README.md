@@ -61,6 +61,12 @@ Each EXE must print `pe-fixture:basic-exe:ok`; each DLL must print `pe-fixture:b
 
 For a packed or restored DLL, run the matching command from its directory and substitute its filename, keeping `,RunFixture`.
 
+## Checking DLL unload
+
+The [runner](scripts/isolated_process.py) checks the Windows Application log after each run. It requires read access via `wevtutil`. An `Application Error` event 1000 with the launched process ID and exact creation time fails the test, even with correct output and exit code zero. The query runs 250 ms after cleanup and covers the launched process only. Later events and separately launched child processes can be missed.
+
+To isolate a DLL unload failure, use an x86 or amd64 test host matching the DLL. Compare `LoadLibrary` followed directly by `FreeLibrary` against the same sequence with `RunFixture` in between. Observe first-chance access violations during unload. A wait test ends by terminating the process and does not exercise ordinary unload.
+
 ## Waiting for a dump or debugger
 
 Run an EXE with `--wait`, or use the DLL export `WaitFixture` instead of `RunFixture` in the commands above. Both modes perform the usual checks, print the same success line once, then loop indefinitely with `Sleep(1000)`. Terminate the process when finished.

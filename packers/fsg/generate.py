@@ -146,23 +146,6 @@ def prepare_input(data):
     return bytes(result)
 
 
-def check_execution(path, arch, kind):
-    if kind == "exe":
-        command = [path]
-    else:
-        windows = Path(os.environ["WINDIR"])
-        native = "Sysnative" if (windows / "Sysnative/rundll32.exe").exists() else "System32"
-        host = windows / ("SysWOW64" if arch == "x86" else native) / "rundll32.exe"
-        command = [host, "./" + path.name + ",RunFixture"]
-    result = subprocess.run([str(p) for p in command], cwd=path.parent,
-                            stdin=subprocess.DEVNULL, capture_output=True,
-                            text=True, timeout=30)
-    require(result.returncode == 0 and result.stdout == f"pe-fixture:basic-{kind}:ok\n"
-            and not result.stderr,
-            f"{path.name}: runtime failure: exit={result.returncode:#x}, "
-            f"stdout={result.stdout!r}, stderr={result.stderr!r}")
-
-
 def unsupported(version, arch, kind, error):
     if version == "1.33":
         return ((kind == "dll" and error == "Sorry, FSG doesnt support DLL files.") or
@@ -171,7 +154,7 @@ def unsupported(version, arch, kind, error):
             (kind == "dll" and error == "FSG doesn't support Dynamic Link Libraries (DLL, OCX) files!"))
 
 
-def generate_case(args, tool, output, work, pe, wait, gui, arch, kind):
+def generate_case(args, tool, output, work, pe, checks, gui, arch, kind):
     original_dir = ROOT / "fixtures/bin" / arch
     manifest = json.loads((original_dir / "manifest.json").read_text(encoding="utf-8"))
     ref = next(a for a in manifest["artifacts"] if a["id"] == f"basic-{kind}-{arch}")
@@ -181,7 +164,7 @@ def generate_case(args, tool, output, work, pe, wait, gui, arch, kind):
     try:
         original = work / f"original.{kind}"
         original.write_bytes(original_bytes)
-        check_execution(original, arch, kind)
+        checks.normal(original, arch, kind, timeout=30)
         original_pe = pe.inspect_pe(original)
         for marker in ref["secrets"]:
             require(bytes.fromhex(marker["hex"]) in original_bytes,
@@ -191,7 +174,7 @@ def generate_case(args, tool, output, work, pe, wait, gui, arch, kind):
             prepared = prepare_input(prepared)
         target = work / "packed.exe"
         target.write_bytes(prepared)
-        check_execution(target, arch, kind)
+        checks.normal(target, arch, kind, timeout=30)
         code, error = gui.pack(tool, target, args.version)
         if unsupported(args.version, arch, kind, error):
             print(f"{arch}/{kind}: UNSUPPORTED ({error}); temporary output discarded")
@@ -209,8 +192,8 @@ def generate_case(args, tool, output, work, pe, wait, gui, arch, kind):
                     f"Packed PE differs in {field}.")
         if kind == "dll":
             target = target.rename(work / "packed.dll")
-        check_execution(target, arch, kind)
-        wait.check_fixture(target, arch, kind)
+        checks.normal(target, arch, kind, timeout=30)
+        checks.WAIT.check_fixture(target, arch, kind)
         visible = [m["id"] for m in ref["secrets"] if bytes.fromhex(m["hex"]) in packed_bytes]
         require(target.read_bytes() == packed_bytes, "Execution modified the packed PE.")
         require(original.read_bytes() == original_bytes, "Temporary original changed.")
@@ -252,7 +235,7 @@ def main():
     require(digest(tool_bytes) == HASHES[args.version], "Unexpected FSG binary; review its provenance.")
     output = (args.output or PACKER / "packed-fixtures" / args.version).resolve()
     pe = load_module("fixture_pe", ROOT / "fixtures/scripts/manifest.py")
-    wait = load_module("fixture_wait", ROOT / "fixtures/scripts/check_wait.py")
+    checks = load_module("fixture_checks", ROOT / "tools/fixture_checks.py")
     gui = load_module("fsg_gui", PACKER / "gui.py")
     print(f"FSG {args.version}; entry trampoline={args.entry_trampoline}; raw output={args.raw_output}")
     print(f"Host: {platform.system()} {platform.version()}, {platform.machine()}")
@@ -271,7 +254,7 @@ def main():
                     work = work_root / f"{arch}-{kind}"
                     work.mkdir()
                     try:
-                        generate_case(args, tool, output, work, pe, wait, gui, arch, kind)
+                        generate_case(args, tool, output, work, pe, checks, gui, arch, kind)
                     except (ValueError, OSError, subprocess.TimeoutExpired, StopIteration) as error:
                         failures += 1
                         print(f"{arch}/{kind}: FAIL: {error}", file=sys.stderr)

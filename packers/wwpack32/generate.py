@@ -123,19 +123,6 @@ def load_module(name, path):
     return module
 
 
-def execute(path, kind):
-    startup = subprocess.STARTUPINFO()
-    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    startup.wShowWindow = 0
-    command = ([str(path)] if kind == 'exe' else
-               [str(Path(os.environ['WINDIR'])/'SysWOW64/rundll32.exe'), './'+path.name+',RunFixture'])
-    result = subprocess.run(command, cwd=path.parent, stdin=subprocess.DEVNULL,
-                            capture_output=True, timeout=10, startupinfo=startup)
-    require(result.returncode == 0 and not result.stderr and
-            result.stdout.replace(b'\r\n', b'\n') == f'pe-fixture:basic-{kind}:ok\n'.encode('ascii'),
-            f'Runtime failure: exit={result.returncode:#x}, stdout={result.stdout!r}, stderr={result.stderr!r}')
-
-
 def fix_loader(raw):
     """Add only the execute flag to the sole .WWP32 section in this PE32 output."""
     data = bytearray(raw)
@@ -214,7 +201,7 @@ def main():
         return
     gui = load_module('wwpack_gui', PACKER/'gui.py')
     pe = load_module('fixture_manifest', ROOT/'fixtures/scripts/manifest.py')
-    wait = load_module('fixture_wait', ROOT/'fixtures/scripts/check_wait.py')
+    checks = load_module("fixture_checks", ROOT / "tools/fixture_checks.py")
     folder = ROOT/'fixtures/bin/x86'
     artifacts = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))['artifacts']
     verified = {}
@@ -233,7 +220,7 @@ def main():
             try:
                 baseline = work/f'baseline.{kind}'
                 baseline.write_bytes(original_bytes)
-                execute(baseline, kind)
+                checks.normal(baseline, 'x86', kind)
                 info_original = pe.inspect_pe(baseline)
                 for profile in dict.fromkeys(args.profile or PROFILES):
                     directory = work/f'{kind}-{profile}'
@@ -253,8 +240,8 @@ def main():
                     text_markers = [m for m in ref['secrets'] if m['section'] == '.text']
                     require(text_markers and all(m['id'] not in visible for m in text_markers),
                             'Code marker was not packed.')
-                    execute(target, kind)
-                    wait.check_fixture(target, 'x86', kind)
+                    checks.normal(target, 'x86', kind)
+                    checks.WAIT.check_fixture(target, 'x86', kind)
                     require(target.read_bytes() == packed, 'Execution modified output bytes.')
                     require(digest(copied_tool) == TOOLS[args.version], 'Temporary tool was modified.')
                     verified[Path(f'fixture-x86-{kind}')/f'{profile}.{kind}'] = packed

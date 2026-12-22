@@ -20,6 +20,12 @@ The manual mentions an encoder limitation with unsorted relocations from older l
 
 For exact recovery checks, launch each retained EXE with `--wait`, or its DLL through x86 `rundll32` with `WaitFixture`. After readiness, locate the module with Toolhelp, confirm its actual base, and use `ReadProcessMemory` at base plus each secret RVA from the shared fixture manifest. Compare the full marker bytes, not just their checksums. All default/fast EXE/DLL cases passed at their preferred bases. Normal execution and DLL wait invocation by name and ordinal also passed.
 
-To test the DLL limitation, create its `rundll32` host suspended, reserve the DLL's preferred image range with `VirtualAllocEx`, and resume the host. Both profiles failed to reach the readiness callback within four seconds; each owned host was then terminated. Clearing `DYNAMIC_BASE` therefore supplies a working baseline, not safe arbitrary rebasing: address collisions can still force relocation.
+To test the DLL limitation, create its `rundll32` host suspended, reserve the DLL's preferred image range with `VirtualAllocEx`, and resume the host. Both profiles failed to reach the readiness callback within four seconds; each owned host was then terminated. Address collisions can still force relocation. The unload failure also occurs without a forced base collision.
 
 Separate amd64 probes crashed or timed out without usable packed output; no amd64 output was executed. The generator skips that architecture. TLS, resources and external disk unpacking were not tested. The manual documents no built-in decompressor, and successful runtime/secret recovery does not establish exact reconstruction of the original PE headers or file.
+
+## DLL unload
+
+In both profiles, the first 16 bytes at the packed entry point after loading matched the original fixture at the same relative address. The entry code on disk differed. The detach fault occurs within those restored bytes, away from the original DLL entry point.
+
+A separate x86 host reproduced `0xc0000005` inside `FreeLibrary` even when it skipped the export. The original DLL and a UPX control unloaded cleanly. The [shared check](../../fixtures/README.md#checking-dll-unload) also detects this failure under `rundll32`.

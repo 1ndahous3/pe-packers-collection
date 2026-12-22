@@ -103,20 +103,6 @@ def run(command, cwd, timeout):
                           timeout=timeout, startupinfo=start)
 
 
-def check_execution(path, arch, kind):
-    if kind == 'exe':
-        command = [path]
-    else:
-        windows = Path(os.environ['WINDIR'])
-        native = 'Sysnative' if (windows/'Sysnative/rundll32.exe').exists() else 'System32'
-        host = windows/('SysWOW64' if arch == 'x86' else native)/'rundll32.exe'
-        command = [host, './'+path.name+',RunFixture']
-    result = run(command, path.parent, 10)
-    require(result.returncode == 0 and not result.stderr and
-            result.stdout.replace(b'\r\n', b'\n') == f'pe-fixture:basic-{kind}:ok\n'.encode(),
-            f'Runtime failure: exit={result.returncode:#x}, stdout={result.stdout!r}, stderr={result.stderr!r}')
-
-
 def repair_headers(packed, original_pe):
     """Change only executable-section flags and DYNAMIC_BASE on known PE32 output."""
     data = bytearray(packed)
@@ -155,7 +141,7 @@ def repair_headers(packed, original_pe):
     return bytes(data)
 
 
-def generate_case(tool, work, pe, wait, kind, profiles):
+def generate_case(tool, work, pe, checks, kind, profiles):
     folder = ROOT/'fixtures/bin/x86'
     manifest = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
     ref = next(x for x in manifest['artifacts'] if x['id'] == f'basic-{kind}-x86')
@@ -168,7 +154,7 @@ def generate_case(tool, work, pe, wait, kind, profiles):
     original.write_bytes(original_bytes)
     verified = {}
     try:
-        check_execution(original, 'x86', kind)
+        checks.normal(original, 'x86', kind)
         original_pe = pe.inspect_pe(original)
         for marker in ref['secrets']:
             require(bytes.fromhex(marker['hex']) in original_bytes,
@@ -195,8 +181,8 @@ def generate_case(tool, work, pe, wait, kind, profiles):
                     'Header fix did not preserve NX_COMPAT or clear DYNAMIC_BASE.')
             visible = [m['id'] for m in ref['secrets'] if bytes.fromhex(m['hex']) in fixed]
             require(not visible, f'Full secret markers remain visible: {visible}')
-            check_execution(target, 'x86', kind)
-            wait.check_fixture(target, 'x86', kind)
+            checks.normal(target, 'x86', kind)
+            checks.WAIT.check_fixture(target, 'x86', kind)
             require(target.read_bytes() == fixed, 'Execution modified the packed file.')
             verified[Path(f'fixture-x86-{kind}')/target.name] = fixed
             print(f'x86/{kind}/{profile}: PASS with header fixes; normal + wait; markers hidden; '
@@ -220,7 +206,7 @@ def main():
     require(source_tool.is_file() and digest(source_tool) == TOOLS[args.version],
             'Missing or unexpected PE-PaCK executable.')
     pe = load_module('fixture_manifest', ROOT/'fixtures/scripts/manifest.py')
-    wait = load_module('fixture_wait', ROOT/'fixtures/scripts/check_wait.py')
+    checks = load_module("fixture_checks", ROOT / "tools/fixture_checks.py")
     output = (args.output or PACKER/'packed-fixtures'/args.version).resolve()
     profiles = list(dict.fromkeys(args.profile or PROFILES))
     with tempfile.TemporaryDirectory(prefix='pe-pepack-') as temporary:
@@ -233,7 +219,7 @@ def main():
                 print('amd64/EXE+DLL: UNSUPPORTED; skipped (stock probes crashed / timed out).', flush=True)
                 continue
             for kind in dict.fromkeys(args.kind or ['exe', 'dll']):
-                verified.update(generate_case(tool, work, pe, wait, kind, profiles))
+                verified.update(generate_case(tool, work, pe, checks, kind, profiles))
         for relative, data in verified.items():
             target = output/relative
             require(not target.exists() or target.read_bytes() == data,

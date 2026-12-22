@@ -95,21 +95,7 @@ def run(command, cwd, timeout):
                           timeout=timeout, startupinfo=start)
 
 
-def check_execution(path, arch, kind):
-    if kind == 'exe':
-        command = [path]
-    else:
-        windows = Path(os.environ['WINDIR'])
-        native = 'Sysnative' if (windows/'Sysnative/rundll32.exe').exists() else 'System32'
-        host = windows/('SysWOW64' if arch == 'x86' else native)/'rundll32.exe'
-        command = [host, './'+path.name+',RunFixture']
-    result = run(command, path.parent, 10)
-    require(result.returncode == 0 and not result.stderr and
-            result.stdout.replace(b'\r\n', b'\n') == f'pe-fixture:basic-{kind}:ok\n'.encode(),
-            f'Runtime failure: exit={result.returncode:#x}, stdout={result.stdout!r}, stderr={result.stderr!r}')
-
-
-def generate_case(args, tool, output, work, pe, wait, arch, kind, algorithms):
+def generate_case(args, tool, output, work, pe, checks, arch, kind, algorithms):
     folder = ROOT/'fixtures/bin'/arch
     manifest = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
     ref = next(x for x in manifest['artifacts'] if x['id'] == f'basic-{kind}-{arch}')
@@ -121,7 +107,7 @@ def generate_case(args, tool, output, work, pe, wait, arch, kind, algorithms):
     original = directory/f'original.{kind}'
     original.write_bytes(original_bytes)
     try:
-        check_execution(original, arch, kind)
+        checks.normal(original, arch, kind)
         original_pe = pe.inspect_pe(original)
         for marker in ref['secrets']:
             require(bytes.fromhex(marker['hex']) in original_bytes,
@@ -151,8 +137,8 @@ def generate_case(args, tool, output, work, pe, wait, arch, kind, algorithms):
                 require(packed_pe[field] == original_pe[field], f'Packed PE differs in {field}.')
             visible = [m['id'] for m in ref['secrets'] if bytes.fromhex(m['hex']) in packed_bytes]
             require(not visible, f'Full secret markers remain visible: {visible}')
-            check_execution(target, arch, kind)
-            wait.check_fixture(target, arch, kind)
+            checks.normal(target, arch, kind)
+            checks.WAIT.check_fixture(target, arch, kind)
             require(target.read_bytes() == packed_bytes, 'Execution modified the packed file.')
             destination = output/f'fixture-{arch}-{kind}'/target.name
             require(not destination.exists() or destination.read_bytes() == packed_bytes,
@@ -182,7 +168,7 @@ def main():
     require(source_tool.is_file() and digest(source_tool) == TOOLS[args.version],
             'Missing or unexpected BeRoEXEPacker executable.')
     pe = load_module('fixture_manifest', ROOT/'fixtures/scripts/manifest.py')
-    wait = load_module('fixture_wait', ROOT/'fixtures/scripts/check_wait.py')
+    checks = load_module("fixture_checks", ROOT / "tools/fixture_checks.py")
     output = (args.output or PACKER/'packed-fixtures'/args.version).resolve()
     algorithms = list(dict.fromkeys(args.algorithm or ALGORITHMS))
     print(f'BeRoEXEPacker {args.version}; +X=0; algorithms={algorithms}', flush=True)
@@ -192,7 +178,7 @@ def main():
         shutil.copyfile(source_tool, tool)
         for arch in dict.fromkeys(args.arch or ['x86', 'amd64']):
             for kind in dict.fromkeys(args.kind or ['exe', 'dll']):
-                generate_case(args, tool, output, work, pe, wait, arch, kind, algorithms)
+                generate_case(args, tool, output, work, pe, checks, arch, kind, algorithms)
 
 
 if __name__ == '__main__':

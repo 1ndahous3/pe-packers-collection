@@ -8,11 +8,11 @@ PE-PaCK, by ANAKiN, is a native PE32 EXE/DLL compressor based on PE-SHiELD, with
 
 | Version / tool | x86 EXE | x86 DLL | amd64 EXE / DLL | Notes |
 | --- | --- | --- | --- | --- |
-| [1.0](tools/1.0/bin/) | [Default / fast](packed-fixtures/1.0/fixture-x86-exe/) | [Default / fast](packed-fixtures/1.0/fixture-x86-dll/) | Unsupported; packer crashes / times out | All retained cases use the header fixes below and run at their preferred image base. |
+| [1.0](tools/1.0/bin/) | [Default / fast](packed-fixtures/1.0/fixture-x86-exe/) | [Default / fast](packed-fixtures/1.0/fixture-x86-dll/) fail on unload | Unsupported; packer crashes / times out | All retained cases use the header fixes below and run at their preferred image base. |
 
 **Output header fixes:** restore execute permission on the original code and `PEPACK!!` sections, then clear `DYNAMIC_BASE`. Stock outputs fail under DEP; enabling execution alone exposes a relocation failure. `NX_COMPAT`, payload/stub bytes, shared originals and the packer binary remain unchanged. This does not repair relocation handling: both DLL profiles fail the forced base-collision check.
 
-Retained files pass normal execution, secret checks and wait mode, including DLL export names/ordinals. Complete secret markers are hidden on disk and match the originals byte-for-byte in memory. Both compression profiles produce files larger than these tiny inputs.
+The EXEs pass normal and wait checks. Both DLLs print the expected output and pass the wait tests, but unloading either DLL triggers an access violation. The [unload check](internals.md#dll-unload) rejects both files.
 
 ## Building and packing
 
@@ -21,6 +21,8 @@ Extract `PEPACK.EXE` from either linked archive into the tool directory. The dis
 ```powershell
 python packers/pepack/generate.py --version 1.0
 ```
+
+The generator now fails verification for both DLL profiles. The existing DLLs document the failure.
 
 ## Auxiliary files
 

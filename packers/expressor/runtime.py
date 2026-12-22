@@ -7,11 +7,18 @@ never changed. Visible startup is intentional: SW_HIDE stalls its splash.
 Window operations are restricted to the launched process's PID.
 """
 import ctypes as c
+import importlib.util
+from pathlib import Path
 from ctypes import wintypes as w
 import struct
 import subprocess
 import time
 import threading
+
+_SPEC = importlib.util.spec_from_file_location(
+    'fixture_process', Path(__file__).resolve().parents[2] / 'fixtures/scripts/isolated_process.py')
+ISOLATED = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(ISOLATED)
 
 k = c.WinDLL('kernel32', use_last_error=True)
 u = c.WinDLL('user32', use_last_error=True)
@@ -165,7 +172,6 @@ def check_execution(path, arch, kind, entry=None, wait=False):
     unregistered-build notice is acknowledged. No version fix is applied to
     fixtures. The caller can run this function without administrative rights.
     """
-    from pathlib import Path
     import os
     path = Path(path).resolve()
     if kind == 'exe':
@@ -214,6 +220,7 @@ def check_execution(path, arch, kind, entry=None, wait=False):
             raise TimeoutError('Fixture output stream did not close.')
         if (not wait and process.returncode != 0) or bytes(stdout).replace(b'\r\n', b'\n') != expected or stderr:
             raise ValueError(f'Fixture failed: exit={process.returncode:#x}, stdout={stdout!r}, stderr={stderr!r}')
+        ISOLATED.check_application_errors(process.pid, ISOLATED.process_created(process))
         return notices
     finally:
         if process.poll() is None:

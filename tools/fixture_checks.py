@@ -3,10 +3,10 @@
 Import this module with importlib.util. reference(arch, kind) verifies the shared
 binary hash and all complete markers and returns (path, manifest_record).
 verify(path, arch, kind) requires exact success output, exit zero, empty stderr,
-matching PE architecture/kind/exports, wait readiness and liveness (DLL name and
-ordinal 4). Success output covers all runtime marker checksums; full-marker
-visibility in the on-disk packed bytes is reported separately. This does not
-claim byte-exact memory recovery or reconstruction of the original disk PE.
+a clean Application log for the process, matching PE architecture/kind/exports,
+wait readiness and liveness (DLL name and ordinal 4). Success output covers
+all runtime marker checksums. On-disk marker visibility is reported separately.
+This does not establish byte-exact memory recovery or disk reconstruction.
 
 run() and verify() default to one-process Windows jobs. An explicit max_processes
 permits a bounded helper plus its child (for example, a GUI worker). publish() refuses
@@ -89,8 +89,8 @@ def command(path, arch, kind, entry="RunFixture"):
             "./" + path.name + "," + entry]
 
 
-def normal(path, arch, kind):
-    result = run(command(path, arch, kind), Path(path).parent, 10)
+def normal(path, arch, kind, entry="RunFixture", timeout=10):
+    result = run(command(path, arch, kind, entry), Path(path).parent, timeout)
     require(result.returncode == 0 and
             result.stdout.replace(b"\r\n", b"\n") == f"pe-fixture:basic-{kind}:ok\n".encode()
             and not result.stderr,

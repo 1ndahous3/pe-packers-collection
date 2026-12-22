@@ -20,7 +20,7 @@ The fixed EXE outputs from both builds ran at their preferred image base even th
 
 ## Runtime recovery
 
-Start a retained EXE with `--wait`, or a DLL through x86 `rundll32` with `WaitFixture`. After its success line, enumerate its loaded modules with Toolhelp and read every manifest secret with `ReadProcessMemory` at the actual module base plus the marker RVA. Compare full bytes against the shared manifest. Both levels and all retained versions/kinds passed this check, normal execution and sustained wait mode. DLL wait mode also passed through ordinal 4.
+Start a retained EXE with `--wait`, or a DLL through x86 `rundll32` with `WaitFixture`. After its success line, enumerate its loaded modules with Toolhelp and read every manifest secret with `ReadProcessMemory` at the actual module base plus the marker RVA. Compare full bytes against the shared manifest. Both levels passed the memory and wait checks. The unload test below covers a separate failure. DLL wait mode also passed through ordinal 4.
 
 Only the `.text` marker disappears from the packed file. The read-only string, writable string and repeated marker remain visible in the sections excluded from compression. Visibility is an observed selection policy, not a failed runtime recovery check.
 
@@ -33,3 +33,9 @@ The recovered Full archive contains only a binary. It has an embedded `Cracked b
 Adding execute permission is sufficient for preferred-base DLL loading. Forced rebasing still fails: the packer replaces the original base-relocation table with a short block of `IMAGE_REL_BASED_ABSOLUTE` no-op entries, pads the rest with zeros, and leaves the original directory Size in the optional header. That size includes an invalid zero-sized trailing block. Reducing only the directory Size to the first block's actual length makes both profiles load at an alternate base. The generator validates the no-op entries and zero padding before applying this additional DLL fix; it does not alter loader code or packed data.
 
 To reproduce, start the matching `rundll32` suspended and reserve the DLL's preferred image range with `VirtualAllocEx` before resuming. Use the original fixture as a control, then compare an output with only the DEP fix against the final output with both fixes. Require the success line, continued wait-mode execution, an actual module base different from the preferred base, and full manifest secret bytes read at that actual base. The original and final outputs pass; the intermediate output does not reach the callback. Under an x86 debugger, reserving that range with `.dvalloc /b` before the host loads the DLL provides the same address conflict.
+
+## DLL unload
+
+In both DLL profiles the fault is in the added `.WWP32` loader section during detach. The first 16 bytes at the packed entry point still match the file. The failure occurs further inside the loader, even without a forced base collision.
+
+A separate x86 host reproduced `0xc0000005` inside `FreeLibrary` even when it skipped the export. The original DLL and a UPX control unloaded cleanly. The [shared check](../../fixtures/README.md#checking-dll-unload) also detects this failure under `rundll32`.

@@ -62,16 +62,16 @@ endif()
 find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
 
 enable_testing()
-add_test(NAME basic_exe_output COMMAND "${CMAKE_COMMAND}"
-    "-DPROGRAM=$<TARGET_FILE:basic_exe>"
-    "-DEXPECTED=pe-fixture:basic-exe:ok"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_output.cmake")
-add_test(NAME basic_dll_rundll32 COMMAND "${CMAKE_COMMAND}"
-    "-DPROGRAM=${RUNDLL32}"
-    "-DARGUMENT=./$<TARGET_FILE_NAME:basic_dll>,RunFixture"
-    "-DWORKING_DIRECTORY=$<TARGET_FILE_DIR:basic_dll>"
-    "-DEXPECTED=pe-fixture:basic-dll:ok"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_output.cmake")
+add_test(NAME basic_exe_output COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_output.py"
+    "--program=$<TARGET_FILE:basic_exe>"
+    "--expected=pe-fixture:basic-exe:ok")
+add_test(NAME basic_dll_rundll32 COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_output.py"
+    "--program=${RUNDLL32}"
+    "--argument=./$<TARGET_FILE_NAME:basic_dll>,RunFixture"
+    "--working-directory=$<TARGET_FILE_DIR:basic_dll>"
+    "--expected=pe-fixture:basic-dll:ok")
 add_test(NAME basic_exe_wait COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_wait.py"
     --program "$<TARGET_FILE:basic_exe>" --argument=--wait
@@ -82,13 +82,14 @@ add_test(NAME basic_dll_wait COMMAND "${Python3_EXECUTABLE}"
     "--argument=./$<TARGET_FILE_NAME:basic_dll>,WaitFixture"
     --working-directory "$<TARGET_FILE_DIR:basic_dll>"
     --expected pe-fixture:basic-dll:ok)
-add_test(NAME basic_exe_wait_exact_argument COMMAND "${CMAKE_COMMAND}"
-    "-DPROGRAM=$<TARGET_FILE:basic_exe>" -DARGUMENT=--wait-extra
-    "-DWORKING_DIRECTORY=$<TARGET_FILE_DIR:basic_exe>"
-    "-DEXPECTED=pe-fixture:basic-exe:ok"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_output.cmake")
+add_test(NAME basic_exe_wait_exact_argument COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_output.py"
+    "--program=$<TARGET_FILE:basic_exe>"
+    --argument=--wait-extra
+    "--working-directory=$<TARGET_FILE_DIR:basic_exe>"
+    "--expected=pe-fixture:basic-exe:ok")
 set_tests_properties(basic_exe_output basic_dll_rundll32 basic_exe_wait
-    basic_dll_wait basic_exe_wait_exact_argument PROPERTIES TIMEOUT 15)
+    basic_dll_wait basic_exe_wait_exact_argument PROPERTIES TIMEOUT 20)
 
 string(REGEX MATCH "/MSVC/([^/]+)/" compiler_toolset_path "${CMAKE_C_COMPILER}")
 set(PE_TOOLSET_VERSION "${CMAKE_MATCH_1}")

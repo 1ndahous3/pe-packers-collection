@@ -74,10 +74,10 @@ import tempfile
 sys.dont_write_bytecode = True
 PACKER = Path(__file__).resolve().parent
 ROOT = PACKER.parents[1]
-WAIT_SPEC = importlib.util.spec_from_file_location(
-    "fixture_wait", ROOT / "fixtures/scripts/check_wait.py")
-WAIT_CHECK = importlib.util.module_from_spec(WAIT_SPEC)
-WAIT_SPEC.loader.exec_module(WAIT_CHECK)
+CHECK_SPEC = importlib.util.spec_from_file_location(
+    "fixture_checks", ROOT / "tools/fixture_checks.py")
+CHECK = importlib.util.module_from_spec(CHECK_SPEC)
+CHECK_SPEC.loader.exec_module(CHECK)
 
 
 def require(condition, message):
@@ -95,21 +95,6 @@ def run(command, cwd):
                           text=True, encoding="utf-8", errors="replace", timeout=30)
 
 
-def check_execution(path, arch, kind):
-    if kind == "exe":
-        command = [path]
-    else:
-        windows = Path(os.environ["WINDIR"])
-        native = "Sysnative" if (windows / "Sysnative/rundll32.exe").exists() else "System32"
-        host = windows / ("SysWOW64" if arch == "x86" else native) / "rundll32.exe"
-        command = [host, "./" + path.name + ",RunFixture"]
-    result = run(command, path.parent)
-    require(result.returncode == 0 and
-            result.stdout == f"pe-fixture:basic-{kind}:ok\n" and not result.stderr,
-            f"{path.name}: runtime check failed: exit={result.returncode:#x}, "
-            f"stdout={result.stdout!r}, stderr={result.stderr!r}")
-
-
 def generate_case(args, tool, output, work, pe, arch, kind):
     manifest_path = ROOT / "fixtures/bin" / arch / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -120,7 +105,7 @@ def generate_case(args, tool, output, work, pe, arch, kind):
     try:
         original = work / f"original.{kind}"
         original.write_bytes(original_bytes)
-        check_execution(original, arch, kind)
+        CHECK.normal(original, arch, kind, timeout=30)
         original_pe = pe.inspect_pe(original)
         for marker in ref["secrets"]:
             require(bytes.fromhex(marker["hex"]) in original_bytes,
@@ -139,8 +124,8 @@ def generate_case(args, tool, output, work, pe, arch, kind):
         packed_pe = pe.inspect_pe(packed)
         for field in ("machine", "optional_header", "kind", "exports"):
             require(packed_pe[field] == original_pe[field], f"Packed PE differs in {field}.")
-        check_execution(packed, arch, kind)
-        WAIT_CHECK.check_fixture(packed, arch, kind)
+        CHECK.normal(packed, arch, kind, timeout=30)
+        CHECK.WAIT.check_fixture(packed, arch, kind)
         visible = [m["id"] for m in ref["secrets"]
                    if bytes.fromhex(m["hex"]) in packed_bytes]
         require(packed.read_bytes() == packed_bytes, "Execution modified the packed file.")

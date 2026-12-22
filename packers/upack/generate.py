@@ -93,22 +93,6 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_execution(path, arch, kind):
-    if kind == 'exe':
-        command = [path]
-    else:
-        windows = Path(os.environ['WINDIR'])
-        native = 'Sysnative' if (windows/'Sysnative/rundll32.exe').exists() else 'System32'
-        host = windows/('SysWOW64' if arch == 'x86' else native)/'rundll32.exe'
-        command = [host, './'+path.name+',RunFixture']
-    result = subprocess.run([str(x) for x in command], cwd=path.parent,
-        stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
-    require(result.returncode == 0 and
-            result.stdout.replace(b'\r\n',b'\n') == f'pe-fixture:basic-{kind}:ok\n'.encode('ascii') and
-            not result.stderr,
-            f'Runtime failure: exit={result.returncode:#x}, stdout={result.stdout!r}, stderr={result.stderr!r}')
-
-
 def pack(args, tool, target, gui):
     if args.frontend == 'gui':
         code, text = gui.pack(tool,target)
@@ -131,7 +115,7 @@ def pack(args, tool, target, gui):
     return text, rejection
 
 
-def generate_case(args, source_tool, output, work, pe, wait, gui, arch, kind):
+def generate_case(args, source_tool, output, work, pe, checks, gui, arch, kind):
     folder = ROOT/'fixtures/bin'/arch
     manifest = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
     ref = next(x for x in manifest['artifacts'] if x['id'] == f'basic-{kind}-{arch}')
@@ -141,7 +125,7 @@ def generate_case(args, source_tool, output, work, pe, wait, gui, arch, kind):
     try:
         original = work/f'original.{kind}'
         original.write_bytes(original_bytes)
-        check_execution(original,arch,kind)
+        checks.normal(original,arch,kind, timeout=30)
         original_pe = pe.inspect_pe(original)
         for marker in ref['secrets']:
             require(bytes.fromhex(marker['hex']) in original_bytes,
@@ -161,8 +145,8 @@ def generate_case(args, source_tool, output, work, pe, wait, gui, arch, kind):
         packed_pe = pe.inspect_pe(target)
         for field in ('machine','optional_header','kind','exports'):
             require(packed_pe[field] == original_pe[field], f'Packed PE differs in {field}.')
-        check_execution(target,arch,kind)
-        wait.check_fixture(target,arch,kind)
+        checks.normal(target,arch,kind, timeout=30)
+        checks.WAIT.check_fixture(target,arch,kind)
         require(target.read_bytes() == packed_bytes, 'Execution modified the packed file.')
         require(original.read_bytes() == original_bytes, 'Temporary original was modified.')
         visible = [m['id'] for m in ref['secrets'] if bytes.fromhex(m['hex']) in packed_bytes]
@@ -198,7 +182,7 @@ def main():
     tool = PACKER/'tools'/args.version/'bin'/name
     require(tool.is_file() and digest(tool) == expected, 'Missing or unexpected UPack executable.')
     pe = load_module('fixture_pe',ROOT/'fixtures/scripts/manifest.py')
-    wait = load_module('fixture_wait',ROOT/'fixtures/scripts/check_wait.py')
+    checks = load_module("fixture_checks", ROOT / "tools/fixture_checks.py")
     gui = load_module('upack_gui',PACKER/'gui.py') if args.frontend == 'gui' else None
     output = (args.output or PACKER/'packed-fixtures'/args.version).resolve()
     print(f'UPack {args.version}; {args.frontend}; LC=3 FB=128 preserve overlay/exports/relocations',flush=True)
@@ -211,7 +195,7 @@ def main():
                 case = work/f'{arch}-{kind}'
                 case.mkdir()
                 try:
-                    generate_case(args,tool,output,case,pe,wait,gui,arch,kind)
+                    generate_case(args,tool,output,case,pe,checks,gui,arch,kind)
                 except (ValueError,OSError,subprocess.TimeoutExpired,StopIteration) as error:
                     failures += 1
                     print(f'{arch}/{kind}: FAIL: {error}',file=sys.stderr,flush=True)

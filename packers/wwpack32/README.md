@@ -9,9 +9,9 @@ WWPack32, by Piotr Warezak and Rafal Wierzbicki, is a native PE32 compressor der
 | Version / tool | x86 EXE | x86 DLL | amd64 EXE / DLL | Notes |
 | --- | --- | --- | --- | --- |
 | [1.20 demo](tools/1.20-demo/bin/) | [Fastest / best](packed-fixtures/1.20-demo/fixture-x86-exe/) | Explicitly refused by demo | Both rejected; inputs unchanged | Original public binary; EXE header fix below. |
-| [1.20 full / Ghosthunter](tools/1.20-full-ghosthunter/bin/) | [Fastest / best](packed-fixtures/1.20-full-ghosthunter/fixture-x86-exe/) | [Fastest / best](packed-fixtures/1.20-full-ghosthunter/fixture-x86-dll/) | Both rejected; inputs unchanged | Cracked build; EXE/DLL header fixes below. |
+| [1.20 full / Ghosthunter](tools/1.20-full-ghosthunter/bin/) | [Fastest / best](packed-fixtures/1.20-full-ghosthunter/fixture-x86-exe/) | [Fastest / best](packed-fixtures/1.20-full-ghosthunter/fixture-x86-dll/) fail on unload | Both rejected; inputs unchanged | Cracked build; EXE/DLL header fixes below. |
 
-Both profiles use automatic sections with relocation stripping disabled. Retained files pass normal execution, wait mode and exact secret-byte checks in memory. DLL export names and ordinals are preserved; wait mode passes by name and ordinal 4. Both DLL profiles also pass forced rebasing after the fixes.
+Both profiles use automatic section selection with relocation stripping disabled. The EXEs pass normal and wait checks. The full build's DLLs preserve the exports and pass wait and rebasing checks, but both fail the [unload check](internals.md#dll-unload).
 
 **Output header fixes:** all retained files add execute permission to `.WWP32` for DEP compatibility. Ghosthunter DLLs additionally trim the base-relocation directory size to its actual block; otherwise rebased loading fails. These fixes preserve the tool, compressed payload, `NX_COMPAT` and `DYNAMIC_BASE`.
 
@@ -26,7 +26,7 @@ python packers/wwpack32/generate.py --version 1.20-demo
 python packers/wwpack32/generate.py --version 1.20-full-ghosthunter
 ```
 
-The generator operates each GUI without installation. Acquisition details and case selection are in its help.
+The generator operates each GUI without installation. Verification of the full build now stops at the DLL unload error. Acquisition details and case selection are in its help.
 
 ## Auxiliary files
 
