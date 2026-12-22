@@ -106,14 +106,17 @@ def reporter_active(path):
 
 
 def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False,
-             launcher_args=(), detached=False, argument_prefix="", expected_stderr=b""):
+             launcher_args=(), detached=False, argument_prefix="", expected_stderr=b"",
+             wait_args=()):
     with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
         work = Path(directory)
         app = work / "package.exe"
         shutil.copyfile(package, app)
         options = dict(cwd=work, env=environment(work), max_processes=max_processes,
                        stdin=subprocess.DEVNULL)
-        command = [str(app), *launcher_args] + ([argument_prefix + argument] if argument else [])
+        command = [str(app), *launcher_args]
+        if argument:
+            command.extend([*wait_args, argument_prefix + argument])
         stdout, stderr = work / "out.txt", work / "err.txt"
         capture = stdout
         if report:
