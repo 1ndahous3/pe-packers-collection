@@ -105,6 +105,18 @@ def reporter_active(path):
     return False
 
 
+def check_report_window(work):
+    """Clean up a Windows Terminal handoff error only for this completed report."""
+    shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    script = Path(__file__).with_name("check_report_window.ps1")
+    try:
+        subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", script, "-Work", work],
+                       stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
+                       check=True, timeout=12)
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"Warning: could not check the reporter window: {error}", flush=True)
+
+
 def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False,
              launcher_args=(), detached=False, argument_prefix="", expected_stderr=b"",
              wait_args=()):
@@ -126,6 +138,8 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
             if not argument:
                 expected += b"exit=0\n"
 
+        reported = False
+
         def read_output():
             return capture.read_bytes().replace(b"\r\n", b"\n") if capture.exists() else b""
 
@@ -145,6 +159,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                         output = read_output()
                         checks.require(status == 0 and stderr.read_bytes() == expected_stderr and output == expected,
                                        f"Normal run failed: {status}, {output!r}, {stderr.read_bytes()!r}")
+                        reported = report
                         return
                     deadline = time.monotonic() + 20
                     while proc.poll() is None and time.monotonic() < deadline:
@@ -172,6 +187,8 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
         finally:
             # Job close terminates children asynchronously. Let Windows release their image handles.
             time.sleep(0.35)
+            if reported:
+                check_report_window(work)
 
 
 def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
