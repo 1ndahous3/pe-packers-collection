@@ -6,7 +6,7 @@ UPX compresses executable files. This inventory uses the shared [PE fixtures](..
 
 ## Versions and fixtures
 
-All listed packages passed normal and wait-mode checks. Native PE recovery is available from 0.90. For 3.91–3.96 use UPX 5.3.0 to restore EXEs. See [the comparison](internals.md#upx-39x-native-recovery).
+All listed packages passed normal and wait-mode checks. Native PE recovery is available from 0.90. For 3.91–3.96, restore EXEs with 5.3.0 or 5.3.1. See [the comparison](internals.md#upx-39x-native-recovery).
 
 | Version / binary | Source | x86 fixtures | amd64 fixtures | Packing options | Notes |
 | --- | --- | --- | --- | --- | --- |
