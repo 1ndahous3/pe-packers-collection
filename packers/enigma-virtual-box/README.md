@@ -1,20 +1,30 @@
 # Enigma Virtual Box
 
-References: [official site](https://www.enigmaprotector.com/en/aboutvb.html), [download](https://www.enigmaprotector.com/en/downloads.html), [installer](https://www.enigmaprotector.com/assets/files/enigmavb.exe).
+[Official site](https://www.enigmaprotector.com/en/aboutvb.html), [download](https://www.enigmaprotector.com/en/downloads.html), [installer](https://www.enigmaprotector.com/assets/files/enigmavb.exe).
 
 Free application bundler with file/registry virtualization. Its native loader emulates embedded files; this is distinct from the instruction VM in Enigma Protector.
 
 ## Inventory
 
-| Version | x86 EXE / DLL | amd64 EXE / DLL | Extra cases | Notes |
-| --- | --- | --- | --- | --- |
-| 11.30 | Pass | Pass | Both EXE architectures with embedded DLL/data, stored or compressed | Unchanged inputs; ASLR/DEP retained |
+| Console | Distribution | EXE | DLL |
+| --- | --- | --- | --- |
+| [11.30](tools/11.30/bin/) | [Vendor](https://www.enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/11.30/) | Both passed |
+| [10.60](tools/10.60/bin/) | [Vendor archive](https://web.archive.org/web/20240111172229id_/https://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/10.60/) | Both passed |
+| [10.50](tools/10.50/bin/) | [Vendor archive](https://web.archive.org/web/20231202020315id_/http://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/10.50/) | Both failed in `rundll32` |
+| [10.30](tools/10.30/bin/) | [Vendor archive](https://web.archive.org/web/20230321193859id_/https://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/10.30/) | Both failed in `rundll32` |
+| [10.20](tools/10.20/bin/) | [Vendor archive](https://web.archive.org/web/20230204232023id_/https://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/10.20/) | Both failed in `rundll32` |
+| [9.60](tools/9.60/bin/) | [Vendor archive](https://web.archive.org/web/20210615150304id_/https://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/9.60/) | Both failed in `rundll32` |
+| [6.70](tools/6.70/bin/) | [Vendor archive](https://web.archive.org/web/20130819064621id_/http://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/6.70/) | Both failed in `rundll32` |
+| [3.90](tools/3.90/bin/) | [Vendor archive](https://web.archive.org/web/20120120090634id_/http://enigmaprotector.com/assets/files/enigmavb.exe) | [Both passed](packed-fixtures/3.90/) | Both failed in `rundll32` |
+| [1.30](tools/1.30/bin/) | [Vendor archive](https://web.archive.org/web/20101122035454id_/http://enigmaprotector.com/assets/files/enigmavb.exe) | [x86 passed, amd64 failed](packed-fixtures/1.30/) | Both failed in `rundll32` |
 
-[Packed fixtures](packed-fixtures/11.30) pass normal execution, wait mode and all runtime secret checksums. Main-PE secrets stay visible. Bundle cases also verify embedded DLL callbacks/ordinals, DLL wait mode and data reads, alone and with invalid external namesakes. Compression hides verbatim embedded DLL/data bytes; it does not compress the main PE.
+Only passing PE files are retained. The standalone profiles use unchanged inputs and keep the main image's markers visible. All linked cases passed normal execution, wait mode and runtime checksums. See [runtime failures](internals.md#standalone-compatibility) for the other inputs.
+
+11.30 also covers x86 and amd64 EXEs with a bundled DLL and data file, stored or compressed. These cases check DLL callbacks, ordinals, wait mode and data reads both alone and with invalid external namesakes. Only the compressed bundles omit the complete embedded files from the package bytes.
 
 ## Building and packing
 
-The [retained console tool](tools/11.30/bin) is extracted from the official installer without installation. It consumes an `.evb` project. The helper creates projects with extraction, temporary mapping, child sharing and registry/storage features disabled. The optional bundle build uses MSVC/CMake and reuses the [existing bundle entry](../molebox/bundle/bundle.c) with unchanged shared fixture sources.
+Extract `enigmavbconsole.exe` from the linked installer. Use `--version` to select the passing profiles for a release. The default is 11.30. Add `--verify-only` to test existing files. The helper creates projects with extraction, temporary mapping, child sharing and registry/storage features disabled. The 11.30 bundle build uses MSVC/CMake and reuses the [existing bundle entry](../molebox/bundle/bundle.c) with unchanged shared fixture sources.
 
 ## Auxiliary files
 
