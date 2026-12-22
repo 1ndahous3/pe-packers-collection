@@ -87,6 +87,8 @@ A matching version label is not enough to replace a distribution: compare the to
 
 - **Pack Master** The [archived pm10.zip](https://web.archive.org/web/20051210220253id_/http://www.exetools.com/files/compressors/win/pm10.zip) contains a 1.6 installer. The English GUI title and readme say 1.0, while the program banner says 1.6. Windows rejected the default x86 EXE as an invalid image. With the built-in NT loader alignment option, it exited with `0xc0000005`. The file alignment option did not change either outcome. DLL and amd64 were not tested.
 
+- **nPack** NEOx's standalone compressor is distinct from NSPack. With both releases the x86 EXE exited with `0xc0000005` under the supplied defaults. Keeping relocations produced the same EXE failure and a timeout on the normal DLL call, including with file rebuilding and overlay saving disabled. No amd64 test was run.
+
 ## Identity decisions
 
 - `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
