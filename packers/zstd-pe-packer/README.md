@@ -1,0 +1,22 @@
+# ZSTD-PE-Packer
+
+[Source](https://github.com/mikoto52/zstd-pe-packer) · [Release](https://github.com/mikoto52/zstd-pe-packer/releases/tag/v1.0.2) · [Windows ZIP](https://github.com/mikoto52/zstd-pe-packer/releases/download/v1.0.2/zpp-1.0.2.zip)
+
+ZSTD-PE-Packer (`zpp`) compresses native PE images with Zstandard. The tested launcher stores the payload in a `.zpp` section.
+
+## Versions and fixtures
+
+| Build | x86 EXE | amd64 EXE | x86 / amd64 DLL |
+| --- | --- | --- | --- |
+| [1.0.2](tools/1.0.2/bin/) | amd64 wrapper exits with `0xc0000005` | [Passed](packed-fixtures/1.0.2/fixture-amd64-exe/) | Both outputs are amd64 EXEs |
+
+The amd64 EXE passes normal launch, `--wait` and marker checksums. The launcher exports `calloc`, `free` and `malloc` at ordinals 1–3. The shared input has no exports. The [generator](generate.py) checks this exact difference locally.
+
+## Building and packing
+
+Extract `zpp.exe` from the release ZIP. Run `zpp.exe fixture.exe -o packed.exe` with the default compression level, or use the generator from the collection root.
+
+```powershell
+python packers/zstd-pe-packer/generate.py --output C:/Temp/zstd-pe-packer-cases
+python packers/zstd-pe-packer/generate.py --verify-only
+```
