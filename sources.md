@@ -83,6 +83,8 @@ A matching version label is not enough to replace a distribution: compare the to
 
 - **VXPack** With [0.98](https://github.com/VXPack/VXPack/tree/88040e8db6f77c68a51c8f48b5cb5dd14a5912e9), opening a shared x86 fixture appended a second PE after the intact original. Windows ran the original and the checks appeared to pass. Tested separately, the appended EXE exited with `0xc0000005` and the DLL timed out in `rundll32`. Both amd64 inputs remained unchanged.
 
+- **Pack Master** The [archived pm10.zip](https://web.archive.org/web/20051210220253id_/http://www.exetools.com/files/compressors/win/pm10.zip) contains a 1.6 installer. The English GUI title and readme say 1.0, while the program banner says 1.6. Windows rejected the default x86 EXE as an invalid image. With the built-in NT loader alignment option, it exited with `0xc0000005`. The file alignment option did not change either outcome. DLL and amd64 were not tested.
+
 ## Identity decisions
 
 - `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
