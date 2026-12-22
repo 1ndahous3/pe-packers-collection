@@ -1,11 +1,15 @@
-"""Build Crinkler 3.0b fixtures from the shared C sources.
+"""Build Crinkler 2.3 or 3.0b fixtures from the shared C sources.
 
-Download https://github.com/runestubbe/Crinkler/releases/download/v3.0b/crinkler30b.zip
-Keep Win64/Crinkler.exe in tools/3.0b/bin. Host bitness does not change the x86
-output target. Sources: https://github.com/runestubbe/Crinkler/tree/v3.0b ; the
-upstream source build was not reproduced. Only the official binary is retained.
+Get the matching release archive from https://github.com/runestubbe/Crinkler/releases
+and copy Win64/Crinkler.exe into tools/<version>/bin. Both host programs link
+x86 executables. The collection uses the official release binaries.
 
-Requires Windows x64/WOW64, SSE4.2, CMake, VS 2022 v143 and SDK 10.0.26100.0.
+Use Windows x64/WOW64, CMake and SDK 10.0.26100.0. The default generator uses
+VS 2022 v143. For NMake, start an x86 MSVC developer shell and use:
+  python packers/crinkler/generate.py --version 2.3 --generator "NMake Makefiles"
+  python packers/crinkler/generate.py --version 2.3 --verify-only
+
+Original 3.0b profile (requires SSE4.2):
   python packers/crinkler/generate.py
   python packers/crinkler/generate.py --verify-only
   python packers/crinkler/generate.py --probe-failed --output C:/Temp/crinkler-new
@@ -40,7 +44,10 @@ PACKER = Path(__file__).resolve().parent
 ROOT = PACKER.parents[1]
 spec = importlib.util.spec_from_file_location('checks', ROOT / 'tools/fixture_checks.py')
 CHECK = importlib.util.module_from_spec(spec); spec.loader.exec_module(CHECK)
-HASH = '86e4d861105de24a9f599a5e7319e45d052c0dc2413bbe7a08fbd71ab5fb49d8'
+HASHES = {
+    '2.3': '5119264c5b101d448aeceb6cc2e1493f0ab3195444f87fcc5144e50c60e74dbe',
+    '3.0b': '86e4d861105de24a9f599a5e7319e45d052c0dc2413bbe7a08fbd71ab5fb49d8',
+}
 SDK_VERSION = '10.0.26100.0'
 
 
@@ -51,16 +58,23 @@ def build(command, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--version', choices=HASHES, default='3.0b')
+    parser.add_argument('--generator', default='Visual Studio 17 2022',
+                        choices=('Visual Studio 17 2022', 'NMake Makefiles'))
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify-only', action='store_true')
     parser.add_argument('--probe-failed', action='store_true')
     args = parser.parse_args()
-    tool = PACKER / 'tools/3.0b/bin/Crinkler.exe'
-    CHECK.require(CHECK.sha256(tool) == HASH, 'Unexpected Crinkler binary')
-    target = (args.output or PACKER / 'packed-fixtures/3.0b').resolve() / 'fixture-x86-exe/fast.exe'
+    nmake = args.generator == 'NMake Makefiles'
+    if args.probe_failed and (nmake or args.version != '3.0b'):
+        parser.error('--probe-failed requires Crinkler 3.0b with the Visual Studio generator.')
+    tool = PACKER / 'tools' / args.version / 'bin/Crinkler.exe'
+    CHECK.require(CHECK.sha256(tool) == HASHES[args.version], 'Unexpected Crinkler binary')
+    target = (args.output or PACKER / 'packed-fixtures' / args.version).resolve() / 'fixture-x86-exe/fast.exe'
     CHECK.reference('x86', 'exe')
     if args.verify_only:
-        CHECK.verify(target, 'x86', 'exe'); return
+        CHECK.verify(target, 'x86', 'exe')
+        return
     CHECK.require(not target.exists(), 'Use --verify-only or a fresh --output')
     with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows Kits\Installed Roots',
                         0, winreg.KEY_READ | winreg.KEY_WOW64_32KEY) as key:
@@ -69,11 +83,12 @@ def main():
     hashes = {p: CHECK.sha256(p) for p in source_paths}
     with tempfile.TemporaryDirectory(prefix='pe-crinkler-') as temp:
         work = Path(temp); directory = work / 'build'
-        build(['cmake', '-S', PACKER / 'adapter', '-B', directory, '-G', 'Visual Studio 17 2022',
-               '-A', 'Win32', f'-DCMAKE_SYSTEM_VERSION={SDK_VERSION}', f'-DCRINKLER={tool}',
+        config = ['-DCMAKE_BUILD_TYPE=Release'] if nmake else ['-A', 'Win32']
+        build(['cmake', '-S', PACKER / 'adapter', '-B', directory, '-G', args.generator,
+               *config, f'-DCMAKE_SYSTEM_VERSION={SDK_VERSION}', f'-DCRINKLER={tool}',
                f'-DSDK_LIB_DIR={sdk}'], work)
         build(['cmake', '--build', directory, '--config', 'Release'], work)
-        baseline = directory / 'Release/baseline.exe'
+        baseline = directory / ('baseline.exe' if nmake else 'Release/baseline.exe')
         _, ref = CHECK.reference('x86', 'exe')
         CHECK.require(all(bytes.fromhex(m['hex']) in baseline.read_bytes() for m in ref['secrets']),
                       'Normal source build lost a complete marker')
@@ -93,7 +108,7 @@ def main():
             CHECK.require(result.returncode == 0 and b"Ignoring unknown argument '/DLL'" in result.stdout and
                           CHECK.PE.inspect_pe(work / 'dll-probe.exe')['kind'] == 'EXE', 'Unexpected /DLL behavior')
             amd = work / 'amd64'
-            build(['cmake', '-S', ROOT / 'fixtures', '-B', amd, '-G', 'Visual Studio 17 2022',
+            build(['cmake', '-S', ROOT / 'fixtures', '-B', amd, '-G', args.generator,
                    '-A', 'x64', f'-DCMAKE_SYSTEM_VERSION={SDK_VERSION}'], work)
             build(['cmake', '--build', amd, '--config', 'Release', '--target', 'basic_exe'], work)
             objects64 = sorted((amd / 'basic_exe.dir/Release').glob('*.obj'))
