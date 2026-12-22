@@ -31,8 +31,9 @@ foreach ($terminal in $hosts) {
             if ($panes.Count -ne 1) { continue }
             $text = $panes[0].GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
             $line = $text.DocumentRange.GetText(1024).Trim()
+            $quoted = $prefix + '"' + $title + '"'
             if ($line -cne ($prefix + $title + "']") -and
-                $line -cne ($prefix + '"' + $title + '"' + " ']")) { continue }
+                $line -cne ($quoted + "']") -and $line -cne ($quoted + " ']")) { continue }
             $tabs = $window.FindAll($descendants, $tab)
             if ($tabs.Count -ne 1 -or $tabs[0].Current.Name -cne $title -or
                 $window.Current.Name -cne $title -or $text.DocumentRange.GetText(1024).Trim() -cne $line) { continue }
