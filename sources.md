@@ -103,6 +103,8 @@ OllyDbg folder names can mislead: `NPack 1.1 OEP Finder` is under `NsPack/`; `So
 
 ## Scope decisions
 
+Code virtualization converts selected instructions into bytecode for an embedded interpreter. File virtualization gives an application access to bundled dependencies. A self-extracting launcher may simply unpack files to disk. Product categories describe documented capabilities. The packer README records which features were exercised on each fixture.
+
 F-Secure documents PeCancer on malware samples. A general-purpose distribution or a benign reference case would establish its relevance to this collection. [F-Secure on PeCancer](https://www.f-secure.com/v-descs/packed-w32-pecan-a)
 
 DIET, LZEXE and F-XLOCK appear in UNP's DOS documentation. Doctor Web describes FLY-CODE as an unpacking technology. [UNP author's supported formats](https://bencastricum.nl/unp/) · [Doctor Web technology overview](https://st.drweb.com/static/new-www/files/2012/20_years_270x210mm_en.pdf)
