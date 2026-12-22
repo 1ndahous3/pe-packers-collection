@@ -1,5 +1,12 @@
 """Generate and verify PECompact fixtures using a selected public distribution.
 
+PECompact 2.98.6 (https://www.sac.sk/download/pack/pec2.zip)
+Extract PEC2.exe, pec2codec_aplib.dll, pec2codec_lzma2.dll and
+pec2ldr_default.dll from pec2setup.exe with 7-Zip into tools/2.98.6/bin/.
+The tested evaluation build must still be active to regenerate.
+  python packers/pecompact/generate.py --version 2.98.6 --arch x86 --kind dll
+Use the original inputs. The x86 EXE fails on execution and PE64 is rejected.
+
 Additional SUN DVD releases (https://archive.org/details/cracklb-2010):
 tools/2.79-beta-d/PECompact 2.79d.rar and tools/3.00.2/PECompact 3.00.2.rar.
 Extract the RAR, then its setup EXE with 7-Zip; retain the same four CLI/codec/
@@ -109,7 +116,7 @@ WAIT_SPEC.loader.exec_module(WAIT_CHECK)
 DEFAULT_ARGS = ["/Cl:9", "/Sf:No", "/Ch:pec2codec_lzma2.dll",
                 "/Lh:pec2ldr_default.dll", "/Lch:pec2codec_aplib.dll"]
 PE64_REJECTION = "PECompact can not yet compress PE+ (PE64) modules."
-PE64_REJECTION_VERSIONS = {"2.79", "2.79-beta-d", "3.00.2", "3.11.00.02"}
+PE64_REJECTION_VERSIONS = {"2.98.6", "2.79", "2.79-beta-d", "3.00.2", "3.11.00.02"}
 
 
 def require(condition, message):
