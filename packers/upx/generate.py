@@ -34,6 +34,13 @@ Replace 0.83 with 0.82 for that release. Use --output PATH for a separate
 packing profile. Repeat --pack-arg=VALUE to replace, rather than append to,
 the default compression arguments.
 
+For 3.91, 3.92, 3.93 and 3.96 use the newer reader for native restore:
+  python packers/upx/generate.py --version 3.91 --restore-version 5.3.0
+  python packers/upx/generate.py --version 3.91 --restore-version 5.3.0 --verify-only
+The selected packer still performs listing and integrity testing. Only the
+decompression step uses the alternate release. Omit --restore-version to
+reproduce the same-version EXE restore failures.
+
 Profiles and verification
 -------------------------
 Native mode defaults to -9 --strip-relocs=0 and requires original/packed/
@@ -112,7 +119,7 @@ def run(command, cwd, check=True):
 
 
 def generate_case(upx, flags, output, work, pe, arch, kind, verification, header_loss,
-                  section_names, comparison):
+                  section_names, comparison, reader, verify_only):
     fixture_id = f"basic-{kind}-{arch}"
     manifest_path = ROOT / "fixtures/bin" / arch / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -124,8 +131,13 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
                                   for name in ("original", "packed", "restored")]
     shutil.copyfile(source, original)
     CHECK.normal(original, arch, kind, timeout=30)
-    run([str(upx), "--no-env", "--no-progress", *flags,
-         "-o", packed.name, original.name], work)
+    destination = output / f"fixture-{arch}-{kind}" / f"packed.{kind}"
+    if verify_only:
+        shutil.copyfile(destination, packed)
+    else:
+        run([str(upx), "--no-env", "--no-progress", *flags,
+             "-o", packed.name, original.name], work)
+    CHECK.require_packed(packed.read_bytes(), original)
     run([str(upx), "--no-env", "-l", packed.name], work)
     CHECK.normal(packed, arch, kind, timeout=30)
     CHECK.WAIT.check_fixture(packed, arch, kind)
@@ -143,7 +155,7 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
             raise ValueError("Unexpected restored file in legacy PE mode.")
     else:
         run([str(upx), "--no-env", "-t", packed.name], work)
-        run([str(upx), "--no-env", "--no-progress", "-d",
+        run([str(reader), "--no-env", "--no-progress", "-d",
              "-o", restored.name, packed.name], work)
         CHECK.normal(restored, arch, kind, timeout=30)
         CHECK.WAIT.check_fixture(restored, arch, kind)
@@ -182,7 +194,7 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
             if section_names:
                 recovered = work / f"variant{label}-restored.{kind}"
                 run([str(upx), "--no-env", "-t", target.name], work)
-                run([str(upx), "--no-env", "-d", "-o", recovered.name, target.name], work)
+                run([str(reader), "--no-env", "-d", "-o", recovered.name, target.name], work)
                 CHECK.normal(recovered, arch, kind, timeout=30)
                 if pe.inspect_pe(recovered)["sections"][0]["name"] != f".probe{label}":
                     raise ValueError("The original section name was not restored.")
@@ -215,8 +227,7 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
             })
         print(f"{fixture_id}: restoration comparison " + json.dumps(details, sort_keys=True))
 
-    destination = output / f"fixture-{arch}-{kind}" / f"packed.{kind}"
-    if destination.exists():
+    if verify_only or destination.exists():
         if destination.read_bytes() != packed_bytes:
             raise ValueError(f"{destination}: different artifact already exists; "
                              "choose an unused --output directory.")
@@ -241,12 +252,32 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
 
 
 
+def select_tool(parser, label, expected_digest=None):
+    if not re.fullmatch(r"[0-9][A-Za-z0-9_.-]*", label) or label.endswith("."):
+        parser.error("Use a version label such as 5.3.0, without path separators.")
+    if expected_digest and not re.fullmatch(r"[0-9a-fA-F]{64}", expected_digest):
+        parser.error("--tool-sha256 must contain 64 hexadecimal digits.")
+    upx = PACKER / "tools" / label / "bin/upx.exe"
+    if not upx.is_file():
+        parser.error(f"UPX executable not found: {upx}")
+    digest = sha256(upx)
+    if expected_digest and digest != expected_digest.lower():
+        parser.error("UPX executable hash does not match --tool-sha256.")
+    version = run([str(upx), "--no-env", "--version"], PACKER).stdout.splitlines()
+    if not version or version[0].strip() != f"upx {label}":
+        parser.error("UPX --version does not match the selected version directory.")
+    return upx, digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", required=True,
                         help="UPX version under tools/<version>/bin/upx.exe.")
     parser.add_argument("--tool-sha256", help="Expected SHA-256 of the selected UPX executable (optional).")
+    parser.add_argument("--restore-version", help="Use another local UPX release for -d only.")
+    parser.add_argument("--verify-only", action="store_true",
+                        help="Check copies of committed fixtures without packing or saving.")
     parser.add_argument("--output", type=Path,
                         help="Version output directory (default: packed-fixtures/<version>).")
     parser.add_argument("--pack-arg", action="append",
@@ -268,25 +299,23 @@ def main():
         parser.error("--check-header-loss requires --verification legacy-pe.")
     if os.name != "nt":
         parser.error("Windows is required for EXE/DLL runtime checks.")
-    if not re.fullmatch(r"[0-9][A-Za-z0-9_.-]*", args.version) or args.version.endswith("."):
-        parser.error("Use a version label such as 5.3.0, without path separators.")
-    if args.tool_sha256 and not re.fullmatch(r"[0-9a-fA-F]{64}", args.tool_sha256):
-        parser.error("--tool-sha256 must contain 64 hexadecimal digits.")
-    upx = PACKER / "tools" / args.version / "bin/upx.exe"
-    if not upx.is_file():
-        parser.error(f"UPX executable not found: {upx}")
-    digest = sha256(upx)
-    if args.tool_sha256 and digest != args.tool_sha256.lower():
-        parser.error("UPX executable hash does not match --tool-sha256.")
-    version = run([str(upx), "--no-env", "--version"], PACKER).stdout.splitlines()
-    if not version or version[0].strip() != f"upx {args.version}":
-        parser.error("UPX --version does not match the selected version directory.")
+    if args.restore_version is not None and args.verification != "native":
+        parser.error("--restore-version requires native verification.")
+    if args.verify_only and (args.output or args.pack_arg or args.check_header_loss or args.check_section_names):
+        parser.error("--verify-only cannot be combined with generation options.")
+    upx, digest = select_tool(parser, args.version, args.tool_sha256)
+    reader = upx
+    if args.restore_version is not None:
+        reader, _ = select_tool(parser, args.restore_version)
     output = (args.output or PACKER / "packed-fixtures" / args.version).resolve()
     defaults = ["-9"] if args.verification == "legacy-pe" else DEFAULT_PACK_ARGS
     flags = args.pack_arg if args.pack_arg is not None else defaults
     architectures = list(dict.fromkeys(args.arch or ("x86", "amd64")))
     print(f"UPX {args.version}; executable SHA-256: {digest}")
-    print(f"Packing arguments: --no-env --no-progress {' '.join(flags)}")
+    if reader != upx:
+        print(f"Restore with UPX {args.restore_version}")
+    if not args.verify_only:
+        print(f"Packing arguments: --no-env --no-progress {' '.join(flags)}")
     print(f"Verification: {args.verification}; architectures: {', '.join(architectures)}")
     print(f"Host: {platform.system()} {platform.version()}, {platform.machine()}, "
           f"Python {platform.python_version()}")
@@ -311,7 +340,7 @@ def main():
                 try:
                     generate_case(upx, flags, output, work, pe, arch, kind,
                                   args.verification, args.check_header_loss,
-                                  args.check_section_names, comparison)
+                                  args.check_section_names, comparison, reader, args.verify_only)
                 except (ValueError, OSError, subprocess.TimeoutExpired) as error:
                     failures += 1
                     print(f"basic-{kind}-{arch}: FAIL: {error}", file=sys.stderr)
