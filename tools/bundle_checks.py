@@ -211,7 +211,8 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
     print(f"{arch}/{package.name}: PASS normal, wait, {detail}, checksums; disk markers={visible}", flush=True)
 
 
-def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"), **launch_options):
+def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"),
+         file_prefix="", **launch_options):
     parser = argparse.ArgumentParser(description="Build or verify native Windows application bundles")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="directory for verified packages")
@@ -219,7 +220,7 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
     args = parser.parse_args()
     for arch in arches:
         for bundle in (False, True):
-            name = "bundle.exe" if bundle else "packed.exe"
+            name = file_prefix + ("bundle.exe" if bundle else "packed.exe")
             case = Path(version) / f"fixture-{arch}-exe" / name
             if args.verify_only:
                 verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes, **launch_options)
