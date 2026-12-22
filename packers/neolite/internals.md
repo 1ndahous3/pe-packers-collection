@@ -6,6 +6,10 @@ The SAC and Infania ZIPs are identical. Their `NeoLte20.EXE` is a 16-bit Wise in
 
 The distribution's `readme.txt` describes two modes: reversible compression and maximum/irreversible compression. The CLI uses reversible mode by default; `-e` disables native expansion. `-j` is needed to keep outputs that grow, and `-r` preserves EXE relocation data. The retained profiles leave import/resource compression and NeoDataSim at their defaults. Resource, TLS and overlay behavior is not exercised by the shared fixtures.
 
+## Earlier trial
+
+The [1.01 archive](https://web.archive.org/web/20051227185216id_/http://www.exetools.com:80/files/compressors/win/neolt101.zip) contains a 16-bit installer. [WiseUnpacker](https://github.com/mnadareski/WiseUnpacker/releases/tag/3.1.1) extracts the `MAINDIR` folder without installation. `NeoLite.exe input.exe out.exe -r` opens the wizard. Select Finish. The x86 EXE reports that its code is too small even with 40 KiB of extra read-only data. The x86 DLL fails with `peexport21`. Both amd64 inputs are rejected. No output was retained.
+
 ## Packed layout and secrets
 
 The loader lives in `.neolit`; the original section entries remain but their raw data is moved into the packed stream. The original relocation section is renamed `Oreloc`, and a new `.reloc` serves the loader. Imports are rebuilt during startup; DLL export names and ordinals remain accessible. The loader restores the original code's execution permissions, so adding execute permission to the packed `.text` header does not resolve the observed failure.
