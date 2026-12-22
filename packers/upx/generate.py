@@ -34,7 +34,7 @@ Replace 0.83 with 0.82 for that release. Use --output PATH for a separate
 packing profile. Repeat --pack-arg=VALUE to replace, rather than append to,
 the default compression arguments.
 
-For 3.91, 3.92, 3.93 and 3.96 use the newer reader for native restore:
+For 3.91 through 3.96 use the newer reader for native restore:
   python packers/upx/generate.py --version 3.91 --restore-version 5.3.0
   python packers/upx/generate.py --version 3.91 --restore-version 5.3.0 --verify-only
 The selected packer still performs listing and integrity testing. Only the
