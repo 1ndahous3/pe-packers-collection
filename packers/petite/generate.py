@@ -1,5 +1,11 @@
 """Generate and verify Petite fixtures using the selected console release.
 
+1.2: extract petite.exe from the distribution linked in README.md.
+  python packers/petite/generate.py --version 1.2 --output C:/Temp/petite-1.2
+  python packers/petite/generate.py --version 1.2 --verify-only
+The original 1.2 CLI returns a nonzero value even after a successful write.
+Require the completion line, then verify the resulting PE independently.
+
 2.2: download https://www.un4seen.com/petite/petite22.zip
 Mirror: https://ftpmirror.infania.net/pub/pc/pack/petite22.zip
 Extract only PETITE.EXE to tools/2.2/bin/petite.exe; both copies match the
@@ -104,8 +110,8 @@ def digest(path):
 
 
 def run(command, cwd):
-    return subprocess.run([str(x) for x in command], cwd=cwd,
-                          stdin=subprocess.DEVNULL, capture_output=True,
+    return ISOLATED.run([str(x) for x in command], cwd=cwd,
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, encoding="utf-8", errors="replace", timeout=30)
 
 
@@ -143,11 +149,11 @@ def generate_case(args, tool, output, work, pe, arch, kind):
                     f"Original marker missing: {marker['id']}")
 
         packed = work / f"packed.{kind}"
-        flags = args.pack_arg if args.pack_arg is not None else DEFAULT_ARGS
-        result = run([tool, *flags, "-p0", "-n", original.name,
-                      "-o" + packed.name], work)
+        flags = args.pack_arg if args.pack_arg is not None else ([] if args.version == "1.2" else DEFAULT_ARGS)
+        command = [tool, *flags, "-p0", "-n", original.name, "-o" + packed.name]
+        result = run(command, work)
         text = result.stdout + result.stderr
-        match = re.search(r"^Petite (\S+) - ", text)
+        match = re.search(r"^Petite v?(\S+) - ", text)
         require(match is not None and match.group(1) == args.version,
                 f"Packing banner does not match the selected version:\n{text}")
         # Petite returns zero even when it rejects an unsupported architecture.
@@ -157,10 +163,17 @@ def generate_case(args, tool, output, work, pe, arch, kind):
                 and original.read_bytes() == original_bytes):
             print(f"{arch}/{kind}: UNSUPPORTED (explicit x86-only rejection; no output)")
             return
-        require(result.returncode == 0, f"Packing failed:\n{text}")
+        if args.version == "1.2" and arch == "amd64" and "Unsupported relocation" in text:
+            require(not packed.exists() and original.read_bytes() == original_bytes,
+                    "Unexpected changes after rejection")
+            print(f"{arch}/{kind}: UNSUPPORTED (relocation rejected)")
+            return
+        wrote_legacy = (args.version == "1.2" and 0 <= result.returncode < 0x80000000
+                        and re.search(r"Writing\s*:\s*" + re.escape(packed.name) + r"\s+", text))
+        require(result.returncode == 0 or wrote_legacy, f"Packing failed:\n{text}")
         require(packed.is_file(), f"Packing produced no output:\n{text}")
         packed_bytes = packed.read_bytes()
-        require(packed_bytes != original_bytes, "Packer did not change the input.")
+        require(not packed_bytes.startswith(original_bytes), "Packer did not change the input.")
         packed_pe = pe.inspect_pe(packed)
         for field in ("machine", "optional_header", "kind", "exports"):
             require(packed_pe[field] == original_pe[field], f"Packed PE differs in {field}.")
@@ -196,14 +209,26 @@ def main():
     parser.add_argument("--arch", choices=("x86", "amd64"), action="append",
                         help="Repeat to select architectures; default: both.")
     parser.add_argument("--kind", action="append", choices=("exe", "dll"))
+    parser.add_argument("--verify-only", action="store_true", help="Run the retained x86 cases.")
     parser.add_argument("--output", type=Path, help="Alternate version output directory.")
     parser.add_argument("--pack-arg", action="append",
-                        help="Repeat to replace -9 -s0; -p0 and -n are always added.")
+                        help="Repeat to replace the version defaults; -p0 and -n are always added.")
     args = parser.parse_args()
     if os.name != "nt":
         parser.error("Windows is required.")
     if not re.fullmatch(r"[0-9][A-Za-z0-9_.-]*", args.version) or args.version.endswith("."):
         parser.error("Use a version label without path separators.")
+    if args.verify_only:
+        if args.output or args.pack_arg or (args.arch and "amd64" in args.arch):
+            parser.error("--verify-only expects retained x86 cases without packing options.")
+        sys.path.insert(0, str(ROOT / "tools"))
+        import fixture_checks as checks
+        for kind in dict.fromkeys(args.kind or ("exe", "dll")):
+            path = PACKER / "packed-fixtures" / args.version / f"fixture-x86-{kind}" / f"packed.{kind}"
+            checks.verify(path, "x86", kind)
+            if kind == "dll":
+                checks.normal(path, "x86", kind, entry="#3")
+        return 0
     tool = PACKER / "tools" / args.version / "bin/petite.exe"
     if not tool.is_file():
         parser.error(f"Missing packer: {tool}")
@@ -211,7 +236,7 @@ def main():
     spec = importlib.util.spec_from_file_location("fixture_pe", ROOT / "fixtures/scripts/manifest.py")
     pe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pe)
-    flags = args.pack_arg if args.pack_arg is not None else DEFAULT_ARGS
+    flags = args.pack_arg if args.pack_arg is not None else ([] if args.version == "1.2" else DEFAULT_ARGS)
     print(f"Petite {args.version}; {' '.join(flags)} -p0 -n; separate output")
     print(f"Host: {platform.system()} {platform.version()}, {platform.machine()}")
     failures = 0
