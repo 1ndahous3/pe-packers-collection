@@ -13,6 +13,8 @@ Each of these related 7-Zip SFX modules packages a Windows application as a nati
 
 Each architecture uses its matching LZMA2 module. `packed.exe` includes the shared EXE. `bundle.exe` includes the DLL and dependency host. Both cases passed normal execution, wait and byte-for-byte recovery.
 
+The [stock 7zSD module](https://github.com/ip7z/7zip/tree/26.06/CPP/7zip/Bundles/SFXSetup) in LZMA SDK 26.06 is a different launcher. Its x86 test package requested elevation (Windows error 740), so it is excluded. The [compact 7zS2 modules](../7zs2/) have separate cases.
+
 ## Building and packing
 
 Use the x86 and x64 LZMA2 modules from each linked release. Both versions share `7zr.exe` from LZMA SDK 26.06 in the 1.5.2712 directory. The [generator](generate.py) creates the archive and configures `RunProgram` to start the [console test host](../../tools/bundle_report.c). This preserves the fixture output for the [bundle checks](../../tools/README.md#native-application-bundles) despite the GUI launcher's separate console.
