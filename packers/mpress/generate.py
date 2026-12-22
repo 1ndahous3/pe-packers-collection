@@ -4,21 +4,24 @@ Requirements and acquisition
 ----------------------------
 Python 3.8+ on Windows x64 with WOW64; standard library only.
 Put mpress.exe in tools/<version>/bin/. No installation or dependencies are
-needed for these two distributions. A buildable MPRESS source tree was not
+needed for these distributions. A buildable MPRESS source tree was not
 found; the GitHub mirror contains the binary and vendor documentation.
 
 0.92: extract mpress.exe from the preserved tools/0.92/mpress.092.zip:
   https://web.archive.org/web/20130324025912id_/http://www.matcode.com/mpress.092.zip
+0.99 through 2.18: extract the executable from the matching distribution
+linked in README.md. For releases with failing amd64 cases use --arch x86.
 2.19: download mpress.exe from the pinned mirror:
   https://raw.githubusercontent.com/requaos/mPress/d743977fabb820bb292b6ec41e9c15afa6ec97c8/mpress.exe
 The mirror executable was byte-compared with the vendor distribution:
   https://web.archive.org/web/20120806124233id_/http://www.matcode.com/mpress.219.zip
-Both vendor ZIPs passed CRC checks and matched their Internet Archive capture
+The archived vendor ZIPs passed CRC checks and matched their Internet Archive capture
 digests. The 2.19 archive is not retained because the public mirror is available.
 
 Examples (from the collection root)
 -----------------------------------
   python packers/mpress/generate.py --version 0.92
+  python packers/mpress/generate.py --version 1.27 --arch x86
   python packers/mpress/generate.py --version 2.19
   python packers/mpress/generate.py --version 2.19 --arch amd64
   python packers/mpress/generate.py --version 2.19 --pack-arg=-m --output C:/Temp/mpress-lzmat
