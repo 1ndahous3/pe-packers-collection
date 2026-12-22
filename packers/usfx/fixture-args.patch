@@ -1,0 +1,30 @@
+--- a/uSFX/main.cpp
++++ b/uSFX/main.cpp
+@@ -253,6 +253,7 @@
+     std::vector<std::string> args = commandLineArguments();
+     bool quiet = false;
+     bool keep = false;
++    std::wstring fixtureMode;
+     for (std::size_t i = 1; i < args.size(); ++i) {
+         const std::string &arg = args[i];
+         if (arg == "-h" || arg == "--help" || arg == "-?") {
+@@ -265,6 +266,10 @@
+         }
+         if (arg == "-q" || arg == "--quiet" || arg == "--silent") {
+             quiet = true;
++        } else if (arg == "--wait") {
++            fixtureMode = L" --wait";
++        } else if (arg == "--dll-wait") {
++            fixtureMode = L" --dll-wait";
+         } else if (arg == "--keep") {
+             keep = true;
+         } else {
+@@ -382,7 +387,7 @@
+     }
+
+     const ufsx::ProcessResult result = ufsx::runProgram(
+-        entryCommandLine(entryPath), tempDirectory, entryPath.filename().wstring());
++        entryCommandLine(entryPath) + fixtureMode, tempDirectory, entryPath.filename().wstring());
+     if (!result.started) {
+         std::fprintf(stderr, "uSFX: %s\n", result.error.c_str());
+         std::fprintf(stderr, "uSFX: the extraction directory was kept: %s\n",
