@@ -29,3 +29,7 @@ Separate amd64 probes crashed or timed out without usable packed output; no amd6
 In both profiles, the first 16 bytes at the packed entry point after loading matched the original fixture at the same relative address. The entry code on disk differed. The detach fault occurs within those restored bytes, away from the original DLL entry point.
 
 A separate x86 host reproduced `0xc0000005` inside `FreeLibrary` even when it skipped the export. The original DLL and a UPX control unloaded cleanly. The [shared check](../../fixtures/README.md#checking-dll-unload) also detects this failure under `rundll32`.
+
+## Earlier release
+
+The [0.99 distribution](https://web.archive.org/web/20060218050534id_/http://www.exetools.com/files/compressors/win/pepack.zip) returned zero with `-o` for both x86 inputs. The unmodified EXE exited with `0xc0000005` and the DLL timed out on the normal call. Neither output was retained.
