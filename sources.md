@@ -89,6 +89,8 @@ A matching version label is not enough to replace a distribution: compare the to
 
 - **nPack** NEOx's standalone compressor is distinct from NSPack. With both releases the x86 EXE exited with `0xc0000005` under the supplied defaults. Keeping relocations produced the same EXE failure and a timeout on the normal DLL call, including with file rebuilding and overlay saving disabled. No amd64 test was run.
 
+- **Software Compress** The Lite edition reported successful compression of the shared x86 EXE, which then exited with `0xc0000005`. The bundled guide reserves DLL compression for the Full edition.
+
 ## Identity decisions
 
 - `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
