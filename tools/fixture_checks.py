@@ -98,10 +98,17 @@ def normal(path, arch, kind, entry="RunFixture", timeout=10):
             f"stderr={result.stderr!r}")
 
 
+def require_packed(data, source):
+    """Reject the original with or without an appended payload before running it."""
+    require(not data.startswith(source.read_bytes()),
+            "Output starts with the complete original PE. Windows would run the original.")
+
+
 def verify(path, arch, kind):
     path = Path(path).resolve()
-    _, ref = reference(arch, kind)
+    source, ref = reference(arch, kind)
     before = path.read_bytes()
+    require_packed(before, source)
     info = PE.inspect_pe(path)
     for field in ("machine", "optional_header", "kind", "exports"):
         require(info[field] == ref["pe"][field], f"Packed PE differs in {field}")

@@ -177,7 +177,8 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
     dll, _ = checks.reference(arch, "dll")
     data = package.read_bytes()
     info = checks.PE.inspect_pe(package)
-    checks.require(info["kind"] == "EXE" and data != source.read_bytes(), "Expected an EXE wrapper")
+    checks.require_packed(data, source)
+    checks.require(info["kind"] == "EXE", "Expected an EXE wrapper")
     expected_machine = machine or ref["pe"]["machine"]
     checks.require(info["machine"] == expected_machine, "Unexpected wrapper machine")
     def inspect(work):
