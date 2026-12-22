@@ -1,4 +1,4 @@
-"""Generate Appacker 1.3.11 packages from the shared Windows fixtures."""
+"""Generate Appacker packages from the shared Windows fixtures."""
 import argparse
 import os
 from pathlib import Path
@@ -14,13 +14,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools"))
 import fixture_checks as checks
 
-VERSION = "1.3.11"
-TOOL = HERE / "tools" / VERSION / "bin" / "Appacker_v1.3.11.exe"
+TOOLS = {"1.3.5": "Appacker.exe", "1.3.11": "Appacker_v1.3.11.exe"}
 READY = b"pe-fixture:basic-exe:ok\n"
 
 
 def check_package(package, source):
     data = package.read_bytes()
+    checks.require_packed(data, source)
     name = source.name.encode("ascii")
     payload = source.read_bytes()
     # BinaryWriter encodes these short ASCII filenames with a one-byte length.
@@ -75,9 +75,10 @@ def check_execution(package, source, work):
                    "Unexpected wait output")
 
 
-def run_case(arch, kind, output):
+def run_case(arch, kind, output, version):
+    tool = HERE / "tools" / version / "bin" / TOOLS[version]
     source, _ = checks.reference(arch, kind)
-    case = Path(VERSION) / f"fixture-{arch}-{kind}" / "packed.exe"
+    case = Path(version) / f"fixture-{arch}-{kind}" / "packed.exe"
     with tempfile.TemporaryDirectory(prefix="appacker-case-") as tmp:
         work = Path(tmp)
         if output is None:
@@ -87,7 +88,7 @@ def run_case(arch, kind, output):
             inputs.mkdir()
             shutil.copyfile(source, inputs / source.name)
             package = work / "packed.exe"
-            result = checks.run([TOOL, "--quiet", "--src", inputs, "--exe", source.name,
+            result = checks.run([tool, "--quiet", "--src", inputs, "--exe", source.name,
                                  "--dst", package], work, max_processes=4)
             checks.require(result.returncode == 0 and package.is_file(), f"Packing failed: {result}")
         check_package(package, source)
@@ -102,11 +103,12 @@ def run_case(arch, kind, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=TOOLS, default="1.3.11")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--output", type=Path, help="generate all four cases and save the working EXEs")
+    mode.add_argument("--output", type=Path, help="generate the working EXE cases for one release")
     mode.add_argument("--verify-only", action="store_true", help="check both retained packages")
     args = parser.parse_args()
-    kinds = ("exe",) if args.verify_only else ("exe", "dll")
+    kinds = ("exe",) if args.verify_only or args.version == "1.3.5" else ("exe", "dll")
     for arch in ("x86", "amd64"):
         for kind in kinds:
-            run_case(arch, kind, args.output)
+            run_case(arch, kind, args.output, args.version)
