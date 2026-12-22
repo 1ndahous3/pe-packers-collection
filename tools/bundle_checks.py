@@ -105,14 +105,58 @@ def reporter_active(path):
     return False
 
 
+def report_window(work):
+    """Match the random extraction directory even while Terminal initializes UI Automation."""
+    import ctypes
+    from ctypes import wintypes
+    import win_gui
+
+    result = []
+    get_title = win_gui.u.GetWindowTextW
+    get_title.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    get_title.restype = ctypes.c_int
+
+    @win_gui.CB
+    def visit(hwnd, _):
+        if win_gui.class_name(hwnd) == "CASCADIA_HOSTING_WINDOW_CLASS":
+            title = ctypes.create_unicode_buffer(1024)
+            get_title(hwnd, title, len(title))
+            path = Path(title.value)
+            if path.parent.parent == work and path.name.lower() in ("report.exe", "run.exe"):
+                result.append(hwnd)
+        return True
+
+    win_gui.u.EnumWindows(visit, 0)
+    return result[0] if len(result) == 1 else None
+
+
 def check_report_window(work):
-    """Clean up a Windows Terminal handoff error only for this completed report."""
+    """Allow a cold Terminal startup and confirm window removal independently."""
+    import win_gui
+
     shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
     script = Path(__file__).with_name("check_report_window.ps1")
+    deadline = time.monotonic() + 2
+    hwnd = report_window(work)
+    while not hwnd and time.monotonic() < deadline:
+        time.sleep(0.1)
+        hwnd = report_window(work)
+    if not hwnd:
+        return
     try:
-        subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", script, "-Work", work],
-                       stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW,
-                       check=True, timeout=12)
+        for _ in range(3):
+            command = [shell, "-NoProfile", "-NonInteractive", "-File", script,
+                       "-Work", work, "-WindowHandle", str(hwnd)]
+            result = subprocess.run(command, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                                    creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=8)
+            time.sleep(0.25)
+            if not win_gui.u.IsWindow(hwnd):
+                if result.stdout.strip() == b"dismissed":
+                    print(f"Closed Windows Terminal error 0x800700E8 after reporter exit ({work})", flush=True)
+                return
+            if report_window(work) != hwnd:
+                break
+        print(f"Warning: reporter window still open for {work}", flush=True)
     except (OSError, subprocess.SubprocessError) as error:
         print(f"Warning: could not check the reporter window: {error}", flush=True)
 
