@@ -77,4 +77,15 @@ The 3.05 and 3.06 readers produced EXEs differing in one COFF flag. Both omit th
 
 UPX 3.91 introduced experimental Windows x64 support. On both architectures the packed EXEs from 3.91 through 3.96 passed normal and wait modes. Each version passed its own integrity test, but its restored x86 EXE exited with `0xc0000005` and the restored amd64 EXE exited with `0x3`. The two endpoint releases recovered all four marker values even in those failing files. Same-version DLL recovery passed.
 
-Run `python packers/upx/generate.py --version 3.91 --verify-only` for the same-version check. Add `--restore-version 5.3.0` to change only the reader used for `-d`. Both 5.3.0 and 5.3.1 restored all 24 cases across the six releases. Every restored EXE and DLL passed normal execution, wait mode and marker checks. UPX 4.0.0 and 4.2.0 also passed with their own readers.
+Run `python packers/upx/generate.py --version 3.91 --verify-only` for the same-version check. Add `--restore-version 5.3.0` to change only the reader used for `-d`. Both 5.3.0 and 5.3.1 restored all 24 cases across the six releases. Every restored EXE and DLL passed normal execution, wait mode and marker checks. All tested 4.x and 5.x releases passed with their own readers.
+
+### Debug directory recovery in 5.1.0
+
+Across all four fixtures, the 4.0.0 through 5.0.2 readers clear the Debug data directory entry. From 5.1.0 through 5.3.1 the reader restores the original entry. The 5.1.0 reader also recovers it from all 48 earlier 4.x and 5.x files. Other differences from the original PE remain.
+
+Compare these two runs on the same packed files. Look for `Directory.debug` in the header comparison.
+
+```powershell
+python packers/upx/generate.py --version 5.0.2 --verify-only --inspect-restoration
+python packers/upx/generate.py --version 5.0.2 --verify-only --inspect-restoration --restore-version 5.1.0
+```
