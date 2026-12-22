@@ -69,14 +69,15 @@ def environment(work):
                 TEMP=str(work), TMP=str(work))
 
 
-def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False):
+def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False,
+             launcher_args=()):
     with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
         work = Path(directory)
         app = work / "package.exe"
         shutil.copyfile(package, app)
         options = dict(cwd=work, env=environment(work), max_processes=max_processes,
                        stdin=subprocess.DEVNULL)
-        command = [str(app)] + ([argument] if argument else [])
+        command = [str(app), *launcher_args] + ([argument] if argument else [])
         stdout, stderr = work / "out.txt", work / "err.txt"
         capture = stdout
         if report:
@@ -123,7 +124,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
             time.sleep(0.35)
 
 
-def verify(package, arch, bundle, original=None, machine=None, max_processes=2, on_start=None, report=False):
+def verify(package, arch, bundle, original=None, machine=None, max_processes=2, **launch_options):
     source, ref = checks.reference(arch, "exe")
     dll, _ = checks.reference(arch, "dll")
     data = package.read_bytes()
@@ -147,15 +148,15 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2, 
         else:
             checks.require(recovered("basic.exe").read_bytes() == source.read_bytes(), "Extracted EXE changed")
     expected = DLL + EXE if bundle else EXE
-    exercise(package, "", expected, max_processes=max_processes, on_start=on_start, report=report)
-    exercise(package, "--wait", expected, inspect, max_processes, on_start, report)
+    exercise(package, "", expected, max_processes=max_processes, **launch_options)
+    exercise(package, "--wait", expected, inspect, max_processes, **launch_options)
     if bundle:
-        exercise(package, "--dll-wait", DLL, inspect, max_processes, on_start, report)
+        exercise(package, "--dll-wait", DLL, inspect, max_processes, **launch_options)
     visible = [m["id"] for m in ref["secrets"] if bytes.fromhex(m["hex"]) in data]
     print(f"{arch}/{package.name}: PASS normal, wait, recovery, checksums; disk markers={visible}", flush=True)
 
 
-def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"), on_start=None, report=False):
+def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd64"), **launch_options):
     parser = argparse.ArgumentParser(description="Build or verify native Windows application bundles")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="directory for verified packages")
@@ -166,7 +167,7 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
             name = "bundle.exe" if bundle else "packed.exe"
             case = Path(version) / f"fixture-{arch}-exe" / name
             if args.verify_only:
-                verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes, on_start, report)
+                verify(here / "packed-fixtures" / case, arch, bundle, None, machine, max_processes, **launch_options)
                 continue
             with tempfile.TemporaryDirectory(prefix="bundle-build-") as directory:
                 work = Path(directory)
@@ -183,5 +184,5 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
                                    and not control.stderr, f"Dependency control failed: {control}")
                 package = work / name
                 pack(inputs, source.name, package)
-                verify(package, arch, bundle, source, machine, max_processes, on_start, report)
+                verify(package, arch, bundle, source, machine, max_processes, **launch_options)
                 checks.publish(package.read_bytes(), args.output / case)

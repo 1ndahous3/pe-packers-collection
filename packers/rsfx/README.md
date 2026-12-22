@@ -1,0 +1,22 @@
+# rSFX
+
+[Source](https://github.com/sekzerd/rSFX) · [Release](https://github.com/sekzerd/rSFX/releases/tag/v0.1.3) · [Windows ZIP](https://github.com/sekzerd/rSFX/releases/download/v0.1.3/rSFX-v0.1.3-win64.zip)
+
+rSFX packages a native application directory in a single amd64 executable. These cases use the console launcher and `staticfile` mode, which extracts the application under `%TEMP%`.
+
+## Versions and fixtures
+
+| Release | x86 payload | amd64 payload | DLL as main program |
+| --- | --- | --- | --- |
+| [0.1.3](tools/0.1.3/bin/) | [Stock and bundled EXEs](packed-fixtures/0.1.3/fixture-x86-exe/) | [Stock and bundled EXEs](packed-fixtures/0.1.3/fixture-amd64-exe/) | Both fail with Windows error 193 |
+
+The packer and launcher in this release report `0.1.2`. Each `packed.exe` contains the stock EXE. Each `bundle.exe` also exercises the original DLL. All four passed normal launch, wait and byte-for-byte recovery checks.
+
+## Building and packing
+
+Keep `rsfx-tool.exe` and `rsfx.exe` together. The [generator](generate.py) creates a temporary INI with the entry filename, `mode = staticfile` and `console = true`. The [bundle checks](../../tools/README.md#native-application-bundles) pass `-q` to omit the launcher's banner and compare the fixture's exact output.
+
+```powershell
+python packers/rsfx/generate.py --output C:/Temp/rsfx-cases
+python packers/rsfx/generate.py --verify-only
+```
