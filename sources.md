@@ -77,6 +77,10 @@ A matching version label is not enough to replace a distribution: compare the to
 | PESpin 1.304 | [Kanxue lists the version](https://tool.kanxue.com/index-detail-63.htm), but a downloadable matching distribution was not verified; the original vendor host no longer resolved. Keep the RAR. |
 | RLPack Full 1.21 ROGUE / WWPack32 1.20 Full Ghosthunter | No working matching standalone distributions verified. Public Basic/demo releases are different editions; keep both RARs. |
 
+## Tested packers without retained fixtures
+
+- **XPacker** The [Win32 MFC GUI](https://github.com/dreamxgn/XPacker/tree/e3f3f469e44ce5e3ce3d343e4c7c48eda4dc5a93/XPacker/XPacker) built with MSVC and the supplied `X86_Stub.exe`. The shared x86 EXE timed out twice on normal launch after packing. Wait, DLL and amd64 were not tested.
+
 ## Identity decisions
 
 - `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
