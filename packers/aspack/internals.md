@@ -2,6 +2,8 @@
 
 ## Versions and execution model
 
+The [2.41 distribution](https://www.sac.sk/download/pack/aspack.zip) reached a trial error before packing any of the four inputs. The dialog reported a system time problem. This run establishes no PE format limitation.
+
 The [vendor package](http://www.aspack.com/files/aspack.zip) contains the 2.43 manual and change history. Its current executable reports build 2.43.1.26 and uses protection-library dependencies; these protect the packer itself and are not required alongside packed fixtures. The older English 2.12 installer is available from the [NTU mirror](https://ftp.ntu.edu.tw/pub/cpatch/a/aspack/source/).
 
 ASPack compresses code/data and restores them in its loader. The recorded profile uses normal compression, resource compression, preserved overlays and Windows loading of imported DLLs. The alternative built-in DLL-loading mode and export compression were not exercised. Neither distribution supplies buildable packer sources; the manual explicitly states that ASPack cannot decompress its output back to disk.
