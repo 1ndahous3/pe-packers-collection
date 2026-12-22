@@ -35,3 +35,9 @@ Run the generator with `--version 2.79 --check-no-seh` to reproduce the failing 
 The 2.79d archive contains an installer whose CLI reports **2.79 beta d**, plus a separate modified GUI. The cases use the installer CLI only. The USABILITY 3.00.2 distribution reports **Retail build**; its extra EAD loader is unused. Both retained profiles use their own default loader and codecs, without patching the tools.
 
 Both need the existing EXE-only `NO_SEH` adjustment; DLLs pass unchanged. Both explicitly reject PE64. Select `--version 2.79-beta-d` or `--version 3.00.2`; the beta remains evaluation-dependent. A retail banner identifies the supplied edition, not proof that the third-party distribution is byte-identical to an official release.
+
+## Early PECompact trials
+
+The [0.91 distribution](https://web.archive.org/web/20060218051947id_/http://www.exetools.com/files/compressors/win/pecpt091.zip) identifies itself as 0.90 in the GUI. It reported successful compression for both x86 inputs. The EXE exited with `0xc0000005` and the DLL timed out on the normal call. Default x86 EXE outputs from [0.92](https://web.archive.org/web/20060218051953id_/http://www.exetools.com/files/compressors/win/pecpt092.zip) and [0.93](https://web.archive.org/web/20060218051959id_/http://www.exetools.com/files/compressors/win/pecpt093.zip) also failed with `0xc0000005`.
+
+The [0.978.4 beta](https://web.archive.org/web/20060218052912id_/http://www.exetools.com/files/compressors/win/pecpt09784.zip), [0.99 beta](https://web.archive.org/web/20060218052019id_/http://www.exetools.com/files/compressors/win/pecpt099.zip) and [1.20](https://web.archive.org/web/20060218052033id_/http://www.exetools.com/files/compressors/win/pecpt120.zip) builds displayed expiration notices before packing. No results from these runs were retained.

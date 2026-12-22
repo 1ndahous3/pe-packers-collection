@@ -38,6 +38,8 @@ Concrete search terms retained from the catalogs:
 
 The [Packing Box configuration reviewed](https://github.com/packing-box/docker-packing-box/blob/91fd2865d3bcd620131ab126e906eb5a52c0ed67/src/conf/packers.yml) supplies installation and packing recipes for FSG, MEW, RLPack and tElock. Its integration results are upstream claims; its AinEXE description says DOS while the format field says PE32. ThinApp's documented build workflow also does not reproduce a legacy Thinstall stub automatically.
 
+The [EXETOOLS Win32 compressor catalog](https://web.archive.org/web/*/http://www.exetools.com/files/compressors/win/*) includes early [ASPack](packers/aspack/internals.md), [PECompact](packers/pecompact/internals.md) and [Petite](packers/petite/README.md) distributions. Check the program banner against the package documentation. Archive names can be misleading.
+
 ## CRACKL@B SUN DVD 2010
 
 The disc README identifies **SUN** as the programming/reversing collection and **SKY** as general-purpose software. Start with `ANALYZE_L@B/`; its category-level `folder.txt` files describe the archives.
