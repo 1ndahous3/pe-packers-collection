@@ -17,6 +17,8 @@ Sample contents and availability must be checked when importing a case.
 
 ## Additional catalogs and acquisition leads
 
+The [SAC archiver catalog](https://www.sac.sk/files.php?d=7&l=) preserves standalone distributions including [JDPack](https://www.sac.sk/download/pack/jdpack.zip), [Software Compress](https://www.sac.sk/download/pack/softcomp.zip) and [PECompact](https://www.sac.sk/download/pack/pec2.zip). Verify the release and file format against the bundled manual.
+
 Awesome links to these collections without listing all their contents. They can supply versions, manuals, archive names and unpacking methods absent from its packer entries.
 
 | Source | Useful material and limits |
@@ -92,6 +94,8 @@ A matching version label is not enough to replace a distribution: compare the to
 - **Software Compress** The Lite edition reported successful compression of the shared x86 EXE, which then exited with `0xc0000005`. The bundled guide reserves DLL compression for the Full edition.
 
 ## Identity decisions
+
+The [PACKWIN rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/packer_PACKWIN.2.sg) labels 1.01p. Its [SAC link](https://www.sac.sk/download/pack/packwin.zip) contains 1.0, whose manual explicitly excludes PE. Likewise the [32LiTE 0.02d product page](https://ibsensoftware.com/products_32LiTE.html) describes DOS programs. Neither release establishes a PE packing workflow for the corresponding detector label.
 
 - `Pingvin` is a recorded PE section name for PEnguinCrypt. ReversingLabs documents PingvinCrypt unpacking and lists VBOWatch Protector as a YodaCrypt alias. Its table lists RCryptor and Russian Cryptor separately. The historical Vcrypt entry has no established connection to the current VCrypt Systems product. [Section dictionary](https://github.com/horsicq/XInfoDB/blob/5505fb5ff5153ce59b3405943e7636ec6e6448cf/info/PE.sections.txt#L335) · [Unpacking formats and aliases](https://docs.reversinglabs.com/General/SpectraCore/report-unpacking/) · [VCrypt Systems](https://vcryptsystem.com/Application-Protection/)
 - An unpacking script covers Poly!Crypt 2.8. Its relationship to JLabSoftware PolyCrypt PE is unresolved. [Poly!Crypt 2.8 analysis script](https://github.com/xshows/ollydbg-script/blob/a6900722c747719ffe312dddd0ad2fa12b8ac97b/Poly%21Crypt/Poly%21Crypt%202.8%20OEP%20Finder.txt)
