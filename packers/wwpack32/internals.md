@@ -39,3 +39,7 @@ To reproduce, start the matching `rundll32` suspended and reserve the DLL's pref
 In both DLL profiles the fault is in the added `.WWP32` loader section during detach. The first 16 bytes at the packed entry point still match the file. The failure occurs further inside the loader, even without a forced base collision.
 
 A separate x86 host reproduced `0xc0000005` inside `FreeLibrary` even when it skipped the export. The original DLL and a UPX control unloaded cleanly. The [shared check](../../fixtures/README.md#checking-dll-unload) also detects this failure under `rundll32`.
+
+## Earlier demo releases
+
+The [1.11 demo](https://web.archive.org/web/20060218052454id_/http://www.exetools.com/files/compressors/win/wwp32111.zip) exited with `0xc0000138` before the main window appeared. The [1.12 demo](https://web.archive.org/web/20060218052503id_/http://www.exetools.com/files/compressors/win/wwp32112.zip) has a different settings dialog, so it was tested with its defaults. The [1.20 beta 2 demo](https://web.archive.org/web/20060218052448id_/http://www.exetools.com/files/compressors/win/ww321202.zip) accepted the fastest profile. Both resulting x86 EXEs exited with `0xc0000005` on normal launch. These tests used the files exactly as written by the GUI. No DLL was tested with these demos.
