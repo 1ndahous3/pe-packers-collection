@@ -1,8 +1,8 @@
-"""Build Crinkler 2.3 or 3.0b fixtures from the shared C sources.
+"""Build Crinkler 2.0, 2.3 or 3.0b fixtures from the shared C sources.
 
-Get the matching release archive from https://github.com/runestubbe/Crinkler/releases
-and copy Win64/Crinkler.exe into tools/<version>/bin. Both host programs link
-x86 executables. The collection uses the official release binaries.
+Use the releases linked in README.md. For 2.0 take crinkler.exe from the
+archive root folder, for later versions take Win64/Crinkler.exe. Store each
+as tools/<version>/bin/Crinkler.exe. All three produce x86 executables.
 
 Use Windows x64/WOW64, CMake and SDK 10.0.26100.0. The default generator uses
 VS 2022 v143. For NMake, start an x86 MSVC developer shell and use:
@@ -45,6 +45,7 @@ ROOT = PACKER.parents[1]
 spec = importlib.util.spec_from_file_location('checks', ROOT / 'tools/fixture_checks.py')
 CHECK = importlib.util.module_from_spec(spec); spec.loader.exec_module(CHECK)
 HASHES = {
+    '2.0': 'a0169e2566b6a82c032d3fb7defa90d03418e89aa3cbb6459222cc9ecd14ebf2',
     '2.3': '5119264c5b101d448aeceb6cc2e1493f0ab3195444f87fcc5144e50c60e74dbe',
     '3.0b': '86e4d861105de24a9f599a5e7319e45d052c0dc2413bbe7a08fbd71ab5fb49d8',
 }

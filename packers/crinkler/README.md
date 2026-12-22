@@ -8,14 +8,15 @@ An open-source compressing linker for small x86 Windows executables. It consumes
 
 | Version / tool | x86 EXE | DLL / amd64 | Notes |
 | --- | --- | --- | --- |
+| [2.0](tools/2.0/bin/) | [FAST profile](packed-fixtures/2.0/fixture-x86-exe/) | Unsupported targets | [Win32 release](https://archive.scene.org/pub/resources/tools/crinkler20.zip). [2.0a](https://archive.scene.org/pub/resources/tools/crinkler20a.zip) produced the same bytes. |
 | [2.3](tools/2.3/bin/) | [FAST profile](packed-fixtures/2.3/fixture-x86-exe/) | Unsupported targets | [Official Win64 release](https://github.com/runestubbe/Crinkler/releases/download/v2.3/crinkler23.zip), x86 output. |
 | [3.0b](tools/3.0b/bin/) | [FAST profile](packed-fixtures/3.0b/fixture-x86-exe/) | Unsupported targets | Official Win64 host binary; output remains x86. Requires SSE4.2. |
 
-Both packed EXEs pass normal execution, wait mode and all secret checksums on Windows 11 x64. Complete markers are absent on disk. The adapter compiles the shared C sources directly. The published `basic.exe` is never an input. A baseline linked from the same objects also passed. Both outputs lack ASLR and DEP flags. No compatibility patch is applied.
+All three packed EXEs pass normal execution, wait mode and all secret checksums on Windows 11 x64. Complete markers are absent on disk. The adapter compiles the shared C sources directly. The published `basic.exe` is never an input. A baseline linked from the same objects also passed. All three compressed outputs lack ASLR and DEP flags. No compatibility patch is applied.
 
 ## Building and packing
 
-The default profile uses Crinkler 3.0b with the Visual Studio 2022 CMake generator. Both versions also built with NMake, MSVC 14.51 and Windows SDK 10.0.26100.0 in an x86 developer shell. The 3.0b NMake output matched the retained EXE byte for byte.
+The default profile uses Crinkler 3.0b with the Visual Studio 2022 CMake generator. All three versions also built with NMake, MSVC 14.51 and Windows SDK 10.0.26100.0 in an x86 developer shell. The 3.0b NMake output matched the retained EXE byte for byte.
 
 ```powershell
 python packers/crinkler/generate.py --output C:/Temp/crinkler-new
