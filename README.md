@@ -219,6 +219,7 @@ See [sources and research notes](sources.md) for public collections, acquisition
 | XOR_Crypter | Encryption / runtime loader |  | Project / product | [Repository](https://github.com/rootm0s/Protectors); [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/cryptor_XOR_Crypter.2.sg) |
 | xor_packer | PE packer |  | Project / product | [Repository](https://github.com/eternaleclipse/xor_packer); [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/packer_xor_packer.2.sg) |
 | XPacker | PE32 compression / XPRESS Huffman |  | Win32 source | [Project](https://github.com/dreamxgn/XPacker) · [Tested revision](https://github.com/dreamxgn/XPacker/tree/e3f3f469e44ce5e3ce3d343e4c7c48eda4dc5a93) |
+| Yummy Game SoftwareShield | Protector / licensing envelope |  | Yummy Interactive software licensing suite for Windows applications | [SoftwareShield overview](https://www.yummy.net/softwareshield) · [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/protector_Yummy_Game_SoftwareShield.2.sg) |
 | ZipWorx SecureEXE | Executable compression and protection |  | Archived Windows installer | [Archived vendor installer](https://web.archive.org/web/20060221231624id_/http://www.zipworx.com:80/downloads/ZipWorxSecureEXESetup.exe) · [Product description](https://gosoftware.org/zipworx-secureexe_software/) |
 
 ## Partially known packers
@@ -430,4 +431,3 @@ These detector labels remain traceable candidates. Move an entry to Partially kn
 | VCasm-Protector | Protector | [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/protector_VCasm-Protector.2.sg) |
 | XCR | Protector | [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/protector_XCR.2.sg) |
 | Xtreme-Protector | Protector | [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/protector_Xtreme-Protector.2.sg) |
-| Yummy Game SoftwareShield | Protector / licensing envelope | [DiE rule](https://github.com/horsicq/Detect-It-Easy/blob/0b5454f21eea920a4444ae5d513da969555a221a/db/PE/protector_Yummy_Game_SoftwareShield.2.sg) |
