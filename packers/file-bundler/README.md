@@ -16,7 +16,7 @@ The release tag is `V1.0,3`. Both architectures use an amd64 wrapper. `packed.ex
 
 The [generator](generate.py) selects **Best** compression and temporary extraction. Use a Windows x64 desktop with the [bundle check prerequisites](../../tools/README.md#native-application-bundles).
 
-The GUI launcher drops the child's standard handles and exit status. Both packages therefore include a small [console test host](report.c) as their startup EXE. During checks it records the fixture output and successful exit in a private temporary file. Normal launch, EXE wait and DLL wait passed.
+The GUI launcher drops the child's standard handles and exit status. Both packages therefore include a small [console test host](../../tools/bundle_report.c) as their startup EXE. During checks it records the fixture output and successful exit in a private temporary file. Normal launch, EXE wait and DLL wait passed.
 
 ```powershell
 python packers/file-bundler/generate.py --output C:/Temp/file-bundler-cases

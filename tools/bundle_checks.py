@@ -59,6 +59,23 @@ def build_host(arch, work):
     return exe
 
 
+def build_reporter(inputs, name):
+    arch = "x86" if checks.PE.inspect_pe(inputs / name)["machine"] == "0x014c" else "amd64"
+    vc, sdk, inc, platform = msvc(arch)
+    includes = [vc / "include", inc / "um", inc / "shared", inc / "ucrt"]
+    libs = [vc / "lib" / platform, sdk / "Lib" / inc.name / "um" / platform,
+            sdk / "Lib" / inc.name / "ucrt" / platform]
+    args = [vc / "bin/Hostx64" / platform / "cl.exe", "/nologo", "/W4", "/WX", "/O1",
+            "/std:c11", "/MT", *["/I" + str(p) for p in includes]]
+    if name == "host.exe":
+        args.append("/DWITH_DLL")
+    args.extend([Path(__file__).with_name("bundle_report.c"), "/Fe:report.exe", "/link", *["/LIBPATH:" + str(p) for p in libs]])
+    work = inputs.parent
+    result = checks.run(args, work, max_processes=12, timeout=60)
+    checks.require(result.returncode == 0, f"Could not compile the test host: {result}")
+    shutil.copyfile(work / "report.exe", inputs / "report.exe")
+
+
 def environment(work):
     """Keep extraction and caches away from the user's existing application data."""
     local = work / "AppData/Local"
@@ -69,8 +86,27 @@ def environment(work):
                 TEMP=str(work), TMP=str(work))
 
 
+def reporter_active(path):
+    """The reporter holds its output open for writing while waiting for the fixture."""
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    open_file = kernel.CreateFileW
+    open_file.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                          wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    open_file.restype = wintypes.HANDLE
+    # Request a read handle that cannot coexist with an active writer.
+    handle = open_file(str(path), 0x80000000, 1, None, 3, 0, None)
+    if handle == wintypes.HANDLE(-1).value:
+        if ctypes.get_last_error() == 32:  # ERROR_SHARING_VIOLATION
+            return True
+        raise ctypes.WinError(ctypes.get_last_error())
+    kernel.CloseHandle(wintypes.HANDLE(handle))
+    return False
+
+
 def exercise(package, argument, expected, inspect=None, max_processes=2, on_start=None, report=False,
-             launcher_args=()):
+             launcher_args=(), detached=False):
     with tempfile.TemporaryDirectory(prefix="bundle-run-") as directory:
         work = Path(directory)
         app = work / "package.exe"
@@ -95,6 +131,12 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                 with checks.ISOLATED.running(command, stdout=out, stderr=err, **options) as proc:
                     if on_start:
                         on_start(proc)
+                    if detached:
+                        checks.require(report, "Detached packages require an exit report")
+                        checks.require(proc.wait(timeout=15) == 0, "Failed to start the application")
+                        deadline = time.monotonic() + 15
+                        while time.monotonic() < deadline and read_output() != expected:
+                            time.sleep(0.05)
                     if not argument:
                         status = proc.wait(timeout=25)
                         output = read_output()
@@ -108,12 +150,17 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                         time.sleep(0.05)
                     checks.require(read_output() == expected,
                                    f"Missing readiness for {argument}: {read_output()!r}")
-                    try:
-                        proc.wait(timeout=2.25)
-                    except subprocess.TimeoutExpired:
-                        pass
+                    if detached:
+                        checks.require(reporter_active(capture), "Test process already exited")
+                        time.sleep(2.25)
+                        checks.require(reporter_active(capture), "Test process exited during wait")
                     else:
-                        raise ValueError(f"{argument} exited early: {proc.returncode}")
+                        try:
+                            proc.wait(timeout=2.25)
+                        except subprocess.TimeoutExpired:
+                            pass
+                        else:
+                            raise ValueError(f"{argument} exited early: {proc.returncode}")
                     checks.require(not stderr.stat().st_size and
                                    read_output() == expected,
                                    f"Unexpected output for {argument}")

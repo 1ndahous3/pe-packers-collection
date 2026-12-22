@@ -17,25 +17,8 @@ VERSION = "1.0.3"
 TOOL = HERE / "tools" / VERSION / "bin/FileBundler.exe"
 
 
-def build_reporter(inputs, name):
-    arch = "x86" if checks.PE.inspect_pe(inputs / name)["machine"] == "0x014c" else "amd64"
-    vc, sdk, inc, platform = bundles.msvc(arch)
-    includes = [vc / "include", inc / "um", inc / "shared", inc / "ucrt"]
-    libs = [vc / "lib" / platform, sdk / "Lib" / inc.name / "um" / platform,
-            sdk / "Lib" / inc.name / "ucrt" / platform]
-    args = [vc / "bin/Hostx64" / platform / "cl.exe", "/nologo", "/W4", "/WX", "/O1",
-            "/std:c11", "/MT", *["/I" + str(p) for p in includes]]
-    if name == "host.exe":
-        args.append("/DWITH_DLL")
-    args.extend([HERE / "report.c", "/Fe:report.exe", "/link", *["/LIBPATH:" + str(p) for p in libs]])
-    work = inputs.parent
-    result = checks.run(args, work, max_processes=12, timeout=60)
-    checks.require(result.returncode == 0, f"Could not compile the test host: {result}")
-    shutil.copyfile(work / "report.exe", inputs / "report.exe")
-
-
 def pack(inputs, name, output):
-    build_reporter(inputs, name)
+    bundles.build_reporter(inputs, name)
     work = inputs.parent
     exe = work / TOOL.name
     shutil.copyfile(TOOL, exe)  # Keep the builder's adjacent INI in the temporary directory.
