@@ -1,11 +1,10 @@
 """Generate packed PE fixtures with a selected local UPX version.
 
-Download the official UPX 1.25 and 3.04 ZIPs from SourceForge:
-https://sourceforge.net/projects/upx/files/upx/1.25/upx125w.zip/download and
-https://upx.sourceforge.net/download/00-OLD-VERSIONS/upx304w.zip .
-Extract only upx.exe. Reproduce with --version 1.25 --arch x86 or
---version 3.04 --arch x86; default native verification applies. Both rejected
-PE64 probes, so select x86 for a passing run.
+Use the Windows ZIPs linked in README.md. For 1.00 through 3.09, extract
+only upx.exe and pass --arch x86. These versions reject both amd64 inputs.
+Use the newer reader for 3.06 through 3.09. For example:
+  python packers/upx/generate.py --version 3.05 --arch x86
+  python packers/upx/generate.py --version 3.06 --arch x86 --restore-version 5.3.1
 
 Requirements and paths
 ----------------------

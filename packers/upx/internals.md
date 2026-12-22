@@ -67,11 +67,13 @@ Different compression-library builds can change packed bytes even when the UPX v
 
 These findings cover the shared baseline and recorded profiles. TLS callbacks, resources, overlays, signed images, C++ initialization and exception handling, forced rebasing, cross-process DLL sharing and other Windows versions remain untested. Third-party unpackers, memory dumping and emulation have not yet been evaluated.
 
-## UPX 1.25 and 3.04
+## Native recovery by version
 
-UPX 1.25 and 3.04 accept `-9 --strip-relocs=0` for x86 EXE/DLL. Native test/decompression, restored markers and execution/wait checks pass; restored files still differ from the originals. Both reject the amd64 fixtures. Reproduce with `--version 1.25 --arch x86` or `--version 3.04 --arch x86`.
+The x86 releases from 1.00 through 3.09 accept `-9 --strip-relocs=0` for both shared inputs. Both amd64 inputs are rejected. The official SourceForge directory survives in the [Internet Archive](https://web.archive.org/web/*/http://upx.sourceforge.net/download/00-OLD-VERSIONS/*). The archived tools for 1.25, 2.03 and 3.04 match the existing copies byte for byte.
 
-## UPX 3.9x native recovery
+In the 3.0x series, 3.05 was the last consistently successful x86 EXE reader. With 3.06 the first round trip passed, but fresh copies of the restored EXE failed with `0xc0000005`. Versions 3.07 through 3.09 restored the same EXE bytes as 3.06. The packed files, integrity checks and same-version DLL recovery passed.
+
+The 3.05 and 3.06 readers produced EXEs differing in one COFF flag. Both omit the relocation directory. Only the 3.05 result marks relocations as stripped. All four markers survive in both, so a marker check alone misses the runtime failure. Compare `--version 3.05 --arch x86 --verify-only` and `--version 3.06 --arch x86 --verify-only`. Adding `--restore-version 5.3.1` recovered working EXEs for 3.06 through 3.09.
 
 UPX 3.91 introduced experimental Windows x64 support. On both architectures the packed EXEs from 3.91 through 3.96 passed normal and wait modes. Each version passed its own integrity test, but its restored x86 EXE exited with `0xc0000005` and the restored amd64 EXE exited with `0x3`. The two endpoint releases recovered all four marker values even in those failing files. Same-version DLL recovery passed.
 
