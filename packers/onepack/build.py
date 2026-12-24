@@ -1,8 +1,7 @@
-"""Build the Onepack CLI with just the native Windows ARM64 runtime."""
+"""Build the Onepack CLI with one matching Windows runtime from source."""
 import argparse
 import os
 from pathlib import Path
-import platform
 import shutil
 import subprocess
 import tempfile
@@ -17,9 +16,12 @@ def adapt(file, changes):
     file.write_text(data, encoding="utf-8")
 
 
-def build(source, destination):
-    if platform.machine().lower() != "arm64" or os.name != "nt":
-        raise RuntimeError("Run from native Python on Windows ARM64")
+TARGETS = {"x86": ("i686", 0x014C), "amd64": ("x86_64", 0x8664), "arm64": ("aarch64", 0xAA64)}
+
+
+def build(source, destination, arch):
+    cpu, machine = TARGETS[arch]
+    target = cpu + "-pc-windows-msvc"
     if destination.exists():
         raise FileExistsError(destination)
     with tempfile.TemporaryDirectory(prefix="onepack-build-") as directory:
@@ -37,19 +39,19 @@ def build(source, destination):
         adapt(bundler / "lib.rs", [
             ('const RUNNER_LINUX_X64: &[u8] =\n    include_bytes!("runtimes/onepack_runtime_linux");\n', ''),
             ('        m.insert("linux-x64", RUNNER_LINUX_X64);\n', ''),
-            ('"windows-x64"', '"windows-arm64"'),
+            ('"windows-x64"', f'"windows-{arch}"'),
         ])
-        env = dict(os.environ, CARGO_PROFILE_RELEASE_STRIP="symbols")
+        env = dict(os.environ, CARGO_PROFILE_RELEASE_STRIP="symbols", CARGO_TARGET_DIR=str(root / "target"))
         env["RUSTFLAGS"] = (env.get("RUSTFLAGS", "") + f" --remap-path-prefix={root}=source").strip()
 
         def cargo(package):
-            subprocess.run(["cargo", "build", "--release", "-p", package], cwd=root,
+            subprocess.run(["cargo", "build", "--release", "--target", target, "-p", package], cwd=root,
                            env=env, check=True)
-            result = root / "target/release" / (package + ".exe")
+            result = root / "target" / target / "release" / (package + ".exe")
             data = result.read_bytes()
             offset = int.from_bytes(data[60:64], "little")
-            if data[offset:offset+6] != b"PE\0\0\x64\xaa":
-                raise ValueError(f"Expected ARM64 {package}")
+            if data[offset:offset+6] != b"PE\0\0" + machine.to_bytes(2, "little"):
+                raise ValueError(f"Expected {arch} {package}")
             return result
 
         (bundler / "runtimes").mkdir()
@@ -63,5 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--arch", choices=TARGETS, required=True)
     args = parser.parse_args()
-    build(args.source, args.destination)
+    build(args.source, args.destination, args.arch)
