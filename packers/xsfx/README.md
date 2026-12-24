@@ -12,6 +12,10 @@ xsfx appends an XZ stream with the original executable to a platform-specific la
 
 Both EXE inputs can be recovered byte for byte from the XZ stream. Only the amd64 case also passed normal launch, `--wait` and marker checksums. No complete marker is visible in the packed file.
 
+## Windows ARM64
+
+The x64 CLI targeting `aarch64-pc-windows-msvc` produced an ARM64 EXE. Its XZ payload matched the [original](../../fixtures/bin/arm64/basic.exe) byte for byte. On Windows ARM64 build 22631 the launcher returned 1 with `SFX stub error` before the fixture printed anything. The [native ARM64 CLI](https://github.com/ratushnyi-labs/xsfx/releases/download/v0.2.0/xsfx-aarch64-pc-windows-msvc.zip) itself failed with the same error before packing. Neither run yielded a working case.
+
 ## Building and packing
 
 Extract the Windows x64 release and pass the input and output filenames to the CLI. The [generator](generate.py) uses the default Windows x64 target. It reads the compressed length from the footer and checks the XZ payload against the original before testing execution.
