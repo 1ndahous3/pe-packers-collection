@@ -17,6 +17,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -44,6 +45,12 @@ def require(ok, message):
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def require_host(arch):
+    if arch == "arm64":
+        require(platform.system() == "Windows" and platform.machine().lower() == "arm64",
+                "Use native Python on Windows ARM64")
 
 
 def reference(arch, kind):
@@ -80,6 +87,7 @@ def run(command, cwd, timeout=30, max_processes=1):
 
 
 def command(path, arch, kind, entry="RunFixture"):
+    require_host(arch)
     path = Path(path).resolve()
     if kind == "exe":
         return [str(path)]

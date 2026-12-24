@@ -12,6 +12,8 @@ packers/<packer-id>/
     <version>/
       fixture-amd64-dll/
       fixture-amd64-exe/
+      fixture-arm64-dll/
+      fixture-arm64-exe/
       fixture-x86-dll/
       fixture-x86-exe/
   packed-samples/

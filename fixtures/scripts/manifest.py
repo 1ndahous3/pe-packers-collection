@@ -8,7 +8,7 @@ import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-MACHINES = {"x86": (0x14C, 0x10B), "amd64": (0x8664, 0x20B)}
+MACHINES = {"x86": (0x14C, 0x10B), "amd64": (0x8664, 0x20B), "arm64": (0xAA64, 0x20B)}
 
 
 def require(condition, message):
@@ -136,6 +136,9 @@ def main():
     parser.add_argument("--test-report", type=Path, required=True)
     args = parser.parse_args()
     arch = args.architecture
+    if arch == "arm64":
+        require(platform.machine().lower() == "arm64" and platform.system() == "Windows",
+                "Verify ARM64 fixtures with native Python on Windows ARM64")
     build = ROOT / "build" / arch
     output = ROOT / "bin" / arch
     require(args.test_report.resolve() == (build / "verification.xml").resolve(),

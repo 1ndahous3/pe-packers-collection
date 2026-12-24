@@ -4,11 +4,11 @@ See [managed PE fixtures](clr/) for .NET Framework and .NET 10, including Window
 
 ## Native fixtures
 
-Small, benign, unpacked programs used as common inputs for static, dynamic and emulated unpacking tests. The matrix is **x86 / amd64 × EXE / DLL**, with shared C sources and behavior.
+Small, benign, unpacked programs used as common inputs for static, dynamic and emulated unpacking tests. The matrix is **x86 / amd64 / ARM64 × EXE / DLL**, with shared C sources and behavior.
 
 The fixtures exercise basic loading, imports, relocations, entry points, data and DLL exports without CRT startup. Advanced scenarios such as TLS callbacks, C++ initialization and exception handling are outside this baseline.
 
-Published originals: [x86](bin/x86/) and [amd64](bin/amd64/). Sources: [EXE](src/basic_exe.c), [DLL](src/basic_dll.c) and [CMake project](CMakeLists.txt).
+Published originals: [x86](bin/x86/), [amd64](bin/amd64/) and [ARM64](bin/arm64/). Sources: [EXE](src/basic_exe.c), [DLL](src/basic_dll.c) and [CMake project](CMakeLists.txt).
 
 ## Synthetic secrets
 
@@ -25,7 +25,12 @@ Runtime checks verify the marker bytes through checksums. Static checks verify t
 
 ## Build and verification
 
-Requirements: Windows x64 with WOW64, Visual Studio 2022 or Build Tools with the v143 C/C++ toolset and Windows SDK, CMake 3.24+ with CTest, PowerShell and Python 3.8+.
+Use native PowerShell, Python 3.8+, the matching MSVC C++ tools, a Windows SDK and CMake with CTest.
+
+| Host | Presets | Generator |
+| --- | --- | --- |
+| Windows x64 with WOW64 | x86, amd64 | Visual Studio 2022, CMake 3.24+ |
+| Windows ARM64 | arm64 | Visual Studio 2026, CMake 4.2+ |
 
 From the collection root:
 
@@ -33,20 +38,22 @@ From the collection root:
 .\fixtures\scripts\build.ps1
 ```
 
-The helper builds and tests both architectures, publishes originals to `fixtures/bin/`, and generates manifests after PE and marker validation. Use `-Architecture x86` or `-Architecture amd64` to select one architecture, or `-Python PATH` to select Python. Build configuration is defined by the [CMake presets](CMakePresets.json).
+The helper builds and tests the host presets, publishes originals to `fixtures/bin/`, and generates manifests after PE and marker validation. Use `-Architecture x86`, `-Architecture amd64` or `-Architecture arm64` to select one architecture, or `-Python PATH` to select Python. Build configuration is defined by the [CMake presets](CMakePresets.json).
 
-To repeat runtime checks without rebuilding, run from `fixtures/`:
+To repeat runtime checks without rebuilding, run the matching presets from `fixtures/` on the same host.
 
 ```powershell
 ctest --preset x86
 ctest --preset amd64
+# On Windows ARM64
+ctest --preset arm64
 ```
 
-CTest checks normal execution, exact argument matching and continued execution in wait mode. Wait tests require the success line and terminate only their own processes. Use the build helper to refresh published originals and manifests together. The [x86 manifest](bin/x86/manifest.json) and [amd64 manifest](bin/amd64/manifest.json) hold build metadata and references for the actual binaries and markers.
+CTest checks normal execution, exact argument matching and continued execution in wait mode. Wait tests require the success line and terminate only their own processes. Use the build helper to refresh published originals and manifests together. The [x86](bin/x86/manifest.json), [amd64](bin/amd64/manifest.json) and [ARM64](bin/arm64/manifest.json) manifests hold build metadata and references for the actual binaries and markers.
 
 ## Manual runtime checks
 
-From the collection root in **64-bit PowerShell**:
+From the collection root in **64-bit PowerShell** on x64 Windows. On Windows ARM64, use the amd64 commands with `arm64` in the path and the native System32 loader.
 
 ```powershell
 .\fixtures\bin\x86\basic.exe
@@ -69,7 +76,7 @@ For a packed or restored DLL, run the matching command from its directory and su
 
 The [runner](scripts/isolated_process.py) checks the Windows Application log after each run. It requires read access via `wevtutil`. An `Application Error` event 1000 with the launched process ID and exact creation time fails the test, even with correct output and exit code zero. The query runs 250 ms after cleanup and covers the launched process only. Later events and separately launched child processes can be missed.
 
-To isolate a DLL unload failure, use an x86 or amd64 test host matching the DLL. Compare `LoadLibrary` followed directly by `FreeLibrary` against the same sequence with `RunFixture` in between. Observe first-chance access violations during unload. A wait test ends by terminating the process and does not exercise ordinary unload.
+To isolate a DLL unload failure, use a test host matching the DLL architecture. Compare `LoadLibrary` followed directly by `FreeLibrary` against the same sequence with `RunFixture` in between. Observe first-chance access violations during unload. A wait test ends by terminating the process and does not exercise ordinary unload.
 
 ## Waiting for a dump or debugger
 

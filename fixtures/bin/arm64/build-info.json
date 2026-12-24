@@ -1,0 +1,19 @@
+{
+  "configuration": "Release",
+  "architecture": "arm64",
+  "generator": "Visual Studio 18 2026",
+  "generator_platform": "ARM64",
+  "toolset": "v145",
+  "toolset_version": "14.51.36231",
+  "compiler": "MSVC",
+  "compiler_version": "19.51.36243.0",
+  "cmake_version": "4.3.2",
+  "windows_sdk": "10.0.28000.0",
+  "c_flags": "/DWIN32 /D_WINDOWS /Od /Ob0 /DNDEBUG",
+  "fixture_compile_options": ["/W4", "/WX", "/utf-8", "/GS-", "/Zl", "/Oi-"],
+  "fixture_link_options": ["/NODEFAULTLIB", "/INCREMENTAL:NO", "/DYNAMICBASE", "/NXCOMPAT", "/FIXED:NO", "/MANIFEST:NO", "/OPT:NOREF", "/OPT:NOICF", "/MERGE:.markx=.text", "/IGNORE:4254"],
+  "exe_entry_symbol": "FixtureEntry",
+  "dll_entry_symbol": "FixtureDllEntry",
+  "dll_callback_symbol": "RunFixture",
+  "dll_wait_symbol": "WaitFixture"
+}

@@ -1,0 +1,390 @@
+{
+  "format_version": 1,
+  "family": "basic",
+  "architecture": "arm64",
+  "sample_kind": "benign",
+  "build": {
+    "configuration": "Release",
+    "architecture": "arm64",
+    "generator": "Visual Studio 18 2026",
+    "generator_platform": "ARM64",
+    "toolset": "v145",
+    "toolset_version": "14.51.36231",
+    "compiler": "MSVC",
+    "compiler_version": "19.51.36243.0",
+    "cmake_version": "4.3.2",
+    "windows_sdk": "10.0.28000.0",
+    "c_flags": "/DWIN32 /D_WINDOWS /Od /Ob0 /DNDEBUG",
+    "fixture_compile_options": [
+      "/W4",
+      "/WX",
+      "/utf-8",
+      "/GS-",
+      "/Zl",
+      "/Oi-"
+    ],
+    "fixture_link_options": [
+      "/NODEFAULTLIB",
+      "/INCREMENTAL:NO",
+      "/DYNAMICBASE",
+      "/NXCOMPAT",
+      "/FIXED:NO",
+      "/MANIFEST:NO",
+      "/OPT:NOREF",
+      "/OPT:NOICF",
+      "/MERGE:.markx=.text",
+      "/IGNORE:4254"
+    ],
+    "exe_entry_symbol": "FixtureEntry",
+    "dll_entry_symbol": "FixtureDllEntry",
+    "dll_callback_symbol": "RunFixture",
+    "dll_wait_symbol": "WaitFixture"
+  },
+  "sources": [
+    {
+      "path": "cmake/build-info.json.in",
+      "sha256": "fcd2c810fa63b044bfeb9192efb58c0fd6516a4f1585bca0738c6708d2bd01f3"
+    },
+    {
+      "path": "cmake/check_output.cmake",
+      "sha256": "4b76a2f033d6ad2fa9a767fa49950ea635d9ec37ed83adc0313f6f0c2510398e"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "33adbb226c0231ffde3ee85091733e1b1da6a253bdbf32f8dd506a7d6901869e"
+    },
+    {
+      "path": "CMakePresets.json",
+      "sha256": "fc6892de8d0bd64a7711162b6a7d09a01993822e6ca1289b3245ce516713bccf"
+    },
+    {
+      "path": "scripts/build.ps1",
+      "sha256": "66a5914c5b33ae8cb05ff455a889b24f632569e6c6f4272697a6bb29509a1fc6"
+    },
+    {
+      "path": "scripts/check_output.py",
+      "sha256": "5f7777bf07827780234a826a455835bbafbe218d1fe7026b28c9aac3ff6860c9"
+    },
+    {
+      "path": "scripts/check_wait.py",
+      "sha256": "8e3a0bad3831aec53beda5b3eee2d572fbc8b4c43126e80c00d7d22bd759ad03"
+    },
+    {
+      "path": "scripts/isolated_process.py",
+      "sha256": "e54556cafccc5e61c7368f66ffe7fd5275a840dab5de141f52d1077ae1d9fa81"
+    },
+    {
+      "path": "scripts/manifest.py",
+      "sha256": "0d8573b6f2fb6e06ac803061b0aaf228c8d6817d2394b159d69f28b5e4273a48"
+    },
+    {
+      "path": "src/basic_dll.c",
+      "sha256": "a677d89944d83411d1ee684d6e93a941a30e637ccb4cdf0db615ce12f4531cef"
+    },
+    {
+      "path": "src/basic_dll.def.in",
+      "sha256": "f26c514e3f86d4ba9265a6f22d94097a136f6a5584318c2253520f6bf5abfc83"
+    },
+    {
+      "path": "src/basic_exe.c",
+      "sha256": "21f196f48424469f1420a807987c64a2630969228b8ad48bff035675bb3dd7bc"
+    },
+    {
+      "path": "src/secrets.c",
+      "sha256": "cc98f2ce82264f8399a32b523cdaa89625124f258e8db2ba503531017a2bcd63"
+    },
+    {
+      "path": "src/secrets.h",
+      "sha256": "8c498adcc049dbc82c1f0d098be770af99cda4bbc3ac2797fdb8ed048a926581"
+    },
+    {
+      "path": "src/secrets.json",
+      "sha256": "cd81a27594d04e986bce5f376ea86322a7a071816ac3aeeff362c1a1a0966b91"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "basic-exe-arm64",
+      "role": "fixture",
+      "path": "basic.exe",
+      "sha256": "3d3f430eadadd99a2c896854ab7ad1c7c75218748e1ef39f5c186c49d9cf6a43",
+      "size_bytes": 5632,
+      "pe": {
+        "machine": "0xaa64",
+        "optional_header": "0x020b",
+        "kind": "EXE",
+        "entry_point_rva": "0x12a0",
+        "image_base": "0x140000000",
+        "dynamic_base": true,
+        "nx_compatible": true,
+        "relocations_size": 12,
+        "tls_size": 0,
+        "clr_size": 0,
+        "imports": [
+          "KERNEL32.dll"
+        ],
+        "exports": [],
+        "sections": [
+          {
+            "name": ".text",
+            "rva": 4096,
+            "virtual_size": 1324,
+            "raw_size": 1536,
+            "raw_offset": 1024,
+            "characteristics": "0x60000020"
+          },
+          {
+            "name": ".rdata",
+            "rva": 8192,
+            "virtual_size": 578,
+            "raw_size": 1024,
+            "raw_offset": 2560,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".data",
+            "rva": 12288,
+            "virtual_size": 94,
+            "raw_size": 512,
+            "raw_offset": 3584,
+            "characteristics": "0xc0000040"
+          },
+          {
+            "name": ".pdata",
+            "rva": 16384,
+            "virtual_size": 40,
+            "raw_size": 512,
+            "raw_offset": 4096,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".secret",
+            "rva": 20480,
+            "virtual_size": 512,
+            "raw_size": 512,
+            "raw_offset": 4608,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".reloc",
+            "rva": 24576,
+            "virtual_size": 12,
+            "raw_size": 512,
+            "raw_offset": 5120,
+            "characteristics": "0x42000040"
+          }
+        ]
+      },
+      "secrets": [
+        {
+          "id": "rdata-ascii",
+          "section": ".rdata",
+          "description": "NUL-terminated ASCII token",
+          "hex": "50455f464958545552455f52444154415f5345435245545f76315f3763393100",
+          "fnv1a32": "d741476d",
+          "size_bytes": 32,
+          "sha256": "233cce840e97799919a5d2c4cb5cc9b43990cab0a66fa4633e20a4b095df116c",
+          "file_offset": 2664,
+          "rva": 8296
+        },
+        {
+          "id": "data-utf16",
+          "section": ".data",
+          "description": "NUL-terminated UTF-16LE token",
+          "hex": "500045005f0046004900580054005500520045005f0044004100540041005f005300450043005200450054005f00760031005f0062003400320065000000",
+          "fnv1a32": "b4a6a536",
+          "size_bytes": 62,
+          "sha256": "21364914546f5207bbcd3fc78fe4097bc55c2406cfa36f4ef4080bd643f0df58",
+          "file_offset": 3616,
+          "rva": 12320
+        },
+        {
+          "id": "text-binary",
+          "section": ".text",
+          "description": "Fixed 32-byte binary marker stored as data in an executable section",
+          "hex": "9d24e75103ba68cf428ad016f57b31ac60de09834fc27518b63dea90275c01f8",
+          "fnv1a32": "9a18438c",
+          "size_bytes": 32,
+          "sha256": "051b03df33b01fd3497a20705f910d5828cf208f01346223e22601883f2970d0",
+          "file_offset": 1024,
+          "rva": 4096
+        },
+        {
+          "id": "secret-repeat",
+          "section": ".secret",
+          "description": "16-byte ASCII block repeated 32 times, without a terminator",
+          "hex": "50455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b21",
+          "fnv1a32": "1a489d05",
+          "size_bytes": 512,
+          "sha256": "775d415d1f41b9749d9dd2d05d05fe868271f26024d3609e659bb0fe8e20ec06",
+          "file_offset": 4608,
+          "rva": 20480
+        }
+      ]
+    },
+    {
+      "id": "basic-dll-arm64",
+      "role": "fixture",
+      "path": "basic.dll",
+      "sha256": "a43f8eae0ffefbe8dc7445f2a4e66e823e78f5b3c36cf1d5a0b313de587ccb60",
+      "size_bytes": 5632,
+      "pe": {
+        "machine": "0xaa64",
+        "optional_header": "0x020b",
+        "kind": "DLL",
+        "entry_point_rva": "0x1020",
+        "image_base": "0x180000000",
+        "dynamic_base": true,
+        "nx_compatible": true,
+        "relocations_size": 12,
+        "tls_size": 0,
+        "clr_size": 0,
+        "imports": [
+          "KERNEL32.dll"
+        ],
+        "exports": [
+          {
+            "name": "FixtureAdd",
+            "ordinal": 1
+          },
+          {
+            "name": "FixtureMessage",
+            "ordinal": 2
+          },
+          {
+            "name": "RunFixture",
+            "ordinal": 3
+          },
+          {
+            "name": "WaitFixture",
+            "ordinal": 4
+          }
+        ],
+        "sections": [
+          {
+            "name": ".text",
+            "rva": 4096,
+            "virtual_size": 1116,
+            "raw_size": 1536,
+            "raw_offset": 1024,
+            "characteristics": "0x60000020"
+          },
+          {
+            "name": ".rdata",
+            "rva": 8192,
+            "virtual_size": 756,
+            "raw_size": 1024,
+            "raw_offset": 2560,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".data",
+            "rva": 12288,
+            "virtual_size": 84,
+            "raw_size": 512,
+            "raw_offset": 3584,
+            "characteristics": "0xc0000040"
+          },
+          {
+            "name": ".pdata",
+            "rva": 16384,
+            "virtual_size": 56,
+            "raw_size": 512,
+            "raw_offset": 4096,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".secret",
+            "rva": 20480,
+            "virtual_size": 512,
+            "raw_size": 512,
+            "raw_offset": 4608,
+            "characteristics": "0x40000040"
+          },
+          {
+            "name": ".reloc",
+            "rva": 24576,
+            "virtual_size": 12,
+            "raw_size": 512,
+            "raw_offset": 5120,
+            "characteristics": "0x42000040"
+          }
+        ]
+      },
+      "secrets": [
+        {
+          "id": "rdata-ascii",
+          "section": ".rdata",
+          "description": "NUL-terminated ASCII token",
+          "hex": "50455f464958545552455f52444154415f5345435245545f76315f3763393100",
+          "fnv1a32": "d741476d",
+          "size_bytes": 32,
+          "sha256": "233cce840e97799919a5d2c4cb5cc9b43990cab0a66fa4633e20a4b095df116c",
+          "file_offset": 2664,
+          "rva": 8296
+        },
+        {
+          "id": "data-utf16",
+          "section": ".data",
+          "description": "NUL-terminated UTF-16LE token",
+          "hex": "500045005f0046004900580054005500520045005f0044004100540041005f005300450043005200450054005f00760031005f0062003400320065000000",
+          "fnv1a32": "b4a6a536",
+          "size_bytes": 62,
+          "sha256": "21364914546f5207bbcd3fc78fe4097bc55c2406cfa36f4ef4080bd643f0df58",
+          "file_offset": 3600,
+          "rva": 12304
+        },
+        {
+          "id": "text-binary",
+          "section": ".text",
+          "description": "Fixed 32-byte binary marker stored as data in an executable section",
+          "hex": "9d24e75103ba68cf428ad016f57b31ac60de09834fc27518b63dea90275c01f8",
+          "fnv1a32": "9a18438c",
+          "size_bytes": 32,
+          "sha256": "051b03df33b01fd3497a20705f910d5828cf208f01346223e22601883f2970d0",
+          "file_offset": 1024,
+          "rva": 4096
+        },
+        {
+          "id": "secret-repeat",
+          "section": ".secret",
+          "description": "16-byte ASCII block repeated 32 times, without a terminator",
+          "hex": "50455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b2150455f5345435245545f424c4f434b21",
+          "fnv1a32": "1a489d05",
+          "size_bytes": 512,
+          "sha256": "775d415d1f41b9749d9dd2d05d05fe868271f26024d3609e659bb0fe8e20ec06",
+          "file_offset": 4608,
+          "rva": 20480
+        }
+      ]
+    }
+  ],
+  "support_files": [
+    {
+      "path": "build-info.json",
+      "sha256": "bbda7f4ab067841cb7005268e90165bca7ec75e690d35b74f7e2ef929d6eab04"
+    },
+    {
+      "path": "link/basic.lib",
+      "sha256": "27b64c12d694a615c7acf2c1346d841d793c7d4c46247e29c253fe296955aa65"
+    }
+  ],
+  "verification": {
+    "static": "pass",
+    "original_execution": "pass",
+    "command": "ctest --preset arm64",
+    "host": {
+      "system": "Windows",
+      "version": "10.0.22631",
+      "machine": "ARM64"
+    },
+    "ctest_report_sha256": "de25f9a9fe1f38df4e8490faeece42bfdb7cea9748c5cdd9dc919443c2c2a81a",
+    "tests": [
+      "basic_dll_rundll32",
+      "basic_dll_wait",
+      "basic_exe_output",
+      "basic_exe_wait",
+      "basic_exe_wait_exact_argument"
+    ]
+  }
+}

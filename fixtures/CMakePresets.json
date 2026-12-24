@@ -26,6 +26,13 @@
       "inherits": "msvc",
       "architecture": "x64",
       "displayName": "Basic PE fixtures (amd64)"
+    },
+    {
+      "name": "arm64",
+      "inherits": "msvc",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "ARM64",
+      "displayName": "Basic PE fixtures (ARM64)"
     }
   ],
   "buildPresets": [
@@ -38,12 +45,28 @@
       "name": "amd64",
       "configurePreset": "amd64",
       "configuration": "Release"
+    },
+    {
+      "name": "arm64",
+      "configurePreset": "arm64",
+      "configuration": "Release"
     }
   ],
   "testPresets": [
     {
       "name": "x86",
       "configurePreset": "x86",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "arm64",
+      "configurePreset": "arm64",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
