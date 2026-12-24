@@ -52,4 +52,5 @@ def decline_web_page(proc):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, extracts=False, on_start=decline_web_page, max_processes=3)
+    bundles.main(HERE, VERSION, pack, arches=("x86", "amd64"),
+                 extracts=False, on_start=decline_web_page, max_processes=3)

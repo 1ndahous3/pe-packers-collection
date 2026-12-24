@@ -6,10 +6,10 @@ Briefly describe the packer and the scope covered by this inventory.
 
 ## Versions and fixtures
 
-| Version | Tool / source | Packed fixtures | Packing options | Notes |
+| Version / tool | x86 | amd64 | ARM64 | Options and limitations |
 | --- | --- | --- | --- | --- |
 
-Link the available tools and packed PEs. Keep comments short; group versions in this table instead of creating separate sections for each one.
+Link verified EXE and DLL cases in each input column. Identify any different launcher architecture and briefly explain gaps. Adapt the columns to managed profiles when needed.
 
 ## Packed samples
 

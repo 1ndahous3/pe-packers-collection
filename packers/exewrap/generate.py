@@ -25,4 +25,5 @@ def pack(inputs, name, output):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, max_processes=1, extracts=False, expected_stderr=NOTICE)
+    bundles.main(HERE, VERSION, pack, arches=("x86", "amd64"),
+                 max_processes=1, extracts=False, expected_stderr=NOTICE)

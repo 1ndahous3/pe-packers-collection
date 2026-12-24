@@ -24,7 +24,7 @@ python tools/fixture_matrix.py winrar-sfx 7zs
 
 ## Native application bundles
 
-[bundle_checks.py](bundle_checks.py) supports packer-specific generators on Windows x64 and native ARM64. Generation uses Python 3, Visual Studio with matching MSVC tools and a Windows 10 or later SDK. Verification uses Python and built-in Windows tools. Run the commands in each packer's README.
+[bundle_checks.py](bundle_checks.py) supports packer-specific generators on Windows x64 and native ARM64. The default `main()` matrix follows `fixture_checks.host_arches()`. Native Python on x64 checks x86 and amd64, and native Python on ARM64 checks ARM64. Specify `arches` explicitly for a narrower release. Generation uses Python 3, Visual Studio with matching MSVC tools and a Windows 10 or later SDK. Verification uses Python and built-in Windows tools. Run the commands in each packer's README.
 
 Each architecture has a stock EXE and an additional host built from the [DLL control](../packers/pebundle/bundle/dynamic.c) and the shared EXE sources. The control must fail without `basic.dll` and print both success lines with the DLL. The generator tests fresh output copies in temporary profiles, checks `--wait` and `--dll-wait`, and compares extracted inputs to the originals. [ExeWrap](../packers/exewrap/) checks instead that no extracted input appears in the test directory during the wait. Verification checks runtime behavior without rebuilding the host. For bundles that extract files, it also compares the stock EXE and DLL bytes and checks the host architecture.
 
