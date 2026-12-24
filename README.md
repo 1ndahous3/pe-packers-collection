@@ -4,7 +4,7 @@ A collection of popular and rare PE packers, with useful resources for finding, 
 
 The [shared benign PE fixtures](fixtures/README.md) support reproducible packing experiments for native x86, amd64 and ARM64 EXEs and DLLs and [managed .NET applications](fixtures/clr/), including ARM64. One application is testing static, dynamic and emulation-based unpackers.
 
-See the [template guide](templates/README.md) for the packer directory layout and [collection conventions](CONTRIBUTING.md) for adding and verifying cases.
+Use the [native fixture matrix](tools/README.md#native-fixture-matrix) to compare input architectures and outer PE headers across releases. See the [template guide](templates/README.md) for the packer directory layout and [collection conventions](CONTRIBUTING.md) for adding and verifying cases.
 
 ## Packer indexes
 

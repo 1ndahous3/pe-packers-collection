@@ -6,11 +6,13 @@ Tinyware's CExe chooses between LZ and zlib. It wraps the input in a Win32 EXE t
 
 ## Versions and fixtures
 
-| Version | x86 EXE input | amd64 EXE input | Both DLLs |
-| --- | --- | --- | --- |
-| [1.0a](tools/1.0a/bin/) | [LZ, x86 wrapper](packed-fixtures/1.0a/fixture-x86-exe/) | [LZ, x86 wrapper](packed-fixtures/1.0a/fixture-amd64-exe/) | Rejected as non-executables |
+| Version | x86 EXE input | amd64 EXE input | ARM64 EXE input | x86 and amd64 DLLs |
+| --- | --- | --- | --- | --- |
+| [1.0a](tools/1.0a/bin/) | [LZ, x86 wrapper](packed-fixtures/1.0a/fixture-x86-exe/) | [LZ, x86 wrapper](packed-fixtures/1.0a/fixture-amd64-exe/) | Launch timed out | Rejected as non-executables |
 
 CExe returns success but copies both stock EXEs unchanged. The retained inputs use a 16 KiB zero overlay on temporary copies so compression saves space. The directory architecture identifies the input. Both wrappers pass normal and wait execution, recover all four markers and extract byte-identical copies of the prepared EXEs. No complete marker is visible in the wrappers.
+
+The x86 wrapper generated from the same padded ARM64 input did not complete a normal run within 35 seconds on Windows ARM64. No ARM64 case is retained.
 
 ## Building and packing
 

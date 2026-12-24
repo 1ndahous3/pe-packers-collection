@@ -4,9 +4,12 @@
 
 | Demo | Native platform | EXE | DLL |
 | --- | --- | --- | --- |
+| 4.0.2.0 | Windows x86 and amd64 | Not tested | Not tested |
 | 4.0.2.0 | Windows ARM64 | [Passed](packed-fixtures/4.0.2.0/fixture-arm64-exe/) | [Passed](packed-fixtures/4.0.2.0/fixture-arm64-dll/) |
 
-The demo virtualized the single `FixtureSecretsValid` function. All four data markers remain visible. Both images passed ordinary launch and wait checks on Windows ARM64. The DLL retained all four named exports and ordinals.
+[Oreans](https://www.oreans.com/CodeVirtualizer.php) lists x86 and x64 support. The retained cases and generator use only the ARM64 edition.
+
+The ARM64 demo virtualized the single `FixtureSecretsValid` function. All four data markers remain visible. Both images passed ordinary launch and wait checks on Windows ARM64. The DLL retained all four named exports and ordinals.
 
 ## Building and packing
 

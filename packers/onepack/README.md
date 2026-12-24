@@ -8,7 +8,7 @@ Onepack stores the entry filename in the launcher and appends a gzip-compressed 
 
 | Build | x86 | amd64 | ARM64 |
 | --- | --- | --- | --- |
-| [0.1.0, local ARM64 port](tools/0.1.0/bin/) | [EXE and application](packed-fixtures/0.1.0/fixture-x86-exe/) | [EXE and application](packed-fixtures/0.1.0/fixture-amd64-exe/) | [EXE and application](packed-fixtures/0.1.0/fixture-arm64-exe/) |
+| [0.1.0, local builds](tools/0.1.0/bin/) | [EXE and application](packed-fixtures/0.1.0/fixture-x86-exe/) | [EXE and application](packed-fixtures/0.1.0/fixture-amd64-exe/) | [EXE and application](packed-fixtures/0.1.0/fixture-arm64-exe/) |
 
 `packed.exe` starts the shared EXE. `bundle.exe` starts a host with the shared DLL as a dependency. Both passed normal launch, wait, marker checksums and byte-for-byte recovery on all three architectures.
 
