@@ -58,5 +58,5 @@ def pack(inputs, name, output):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine="0x014c", max_processes=3,
+    bundles.main(HERE, VERSION, pack, arches=checks.host_arches(), machine="0x014c", max_processes=3,
                  report=True, on_start=start, wait_args=("-ap",))
