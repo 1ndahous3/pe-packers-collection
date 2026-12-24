@@ -1,5 +1,6 @@
 """Generate or verify Windows application packages with Python 3."""
 import json
+import platform
 from pathlib import Path
 import sys
 
@@ -22,6 +23,8 @@ def pack(inputs, name, output):
                     waitMode="wait", argPassthrough=True, ui="silent")
     config.write_text(json.dumps(settings), encoding="utf-8")
     command = [TOOL, "build", "--src", inputs, "--out", output, "--config", config, "--threads", "1"]
+    if bundles.input_arch(inputs / name) == "arm64":
+        command.extend(["--stub", TOOL.with_name("hnxstub-arm64.exe")])
     result = checks.run(command, inputs.parent)
     checks.require(result.returncode == 0 and output.exists(), f"Package build failed: {result}")
     result = checks.run([TOOL, "verify", output], inputs.parent)
@@ -31,4 +34,5 @@ def pack(inputs, name, output):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine=None)
+    arches = ("arm64",) if platform.machine().lower() == "arm64" else ("x86", "amd64")
+    bundles.main(HERE, VERSION, pack, arches=arches)
