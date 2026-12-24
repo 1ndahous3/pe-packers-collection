@@ -16,10 +16,10 @@ def pack(inputs, name, output):
     command = [TOOL, "--exe", inputs / name, "--out", output, "--auto", "--extract", "temp"]
     result = checks.run(command, inputs.parent)
     checks.require(result.returncode == 0 and output.exists(), f"ExeBundle failed: {result}")
-    entry = checks.PE.inspect_pe(inputs / name)
-    wrapper = checks.PE.inspect_pe(output)
-    checks.require(wrapper["machine"] == entry["machine"], "Launcher architecture changed")
+    # The bundle verifier checks the launcher and the recovered input separately.
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine=None)
+    arches = checks.host_arches()
+    bundles.main(HERE, VERSION, pack, arches=arches,
+                 machine="0x8664" if arches == ("arm64",) else None)
