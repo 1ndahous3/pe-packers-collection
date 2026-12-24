@@ -1,6 +1,7 @@
 """Generate or verify Windows application packages with Python 3."""
 from functools import partial
 from pathlib import Path
+import platform
 import sys
 
 sys.dont_write_bytecode = True
@@ -17,8 +18,11 @@ def pack(modules, inputs, name, output):
     bundles.build_reporter(inputs, name)
     archive = inputs.parent / "files.7z"
     arch = checks.PE.inspect_pe(inputs / name)["machine"]
-    module = "7zsd_LZMA2.sfx" if arch == "0x014c" else "7zsd_LZMA2_x64.sfx"
-    result = checks.run([ARCHIVER, "a", "-t7z", "-m0=lzma2", archive, "*"], inputs)
+    suffix = {"0x014c": "", "0x8664": "_x64", "0xaa64": "_arm64"}[arch]
+    module = f"7zsd_LZMA2{suffix}.sfx"
+    # Next has no decoder for 7-Zip's automatic ARM64 branch filter.
+    filters = ["-mf=off"] if arch == "0xaa64" else []
+    result = checks.run([ARCHIVER, "a", "-t7z", "-m0=lzma2", *filters, archive, "*"], inputs)
     checks.require(result.returncode == 0 and archive.exists(), f"7zr failed: {result}")
     config = (';!@Install@!UTF-8!\n'
               'Title="PE fixture"\n'
@@ -29,7 +33,9 @@ def pack(modules, inputs, name, output):
 
 
 if __name__ == "__main__":
-    for version in VERSIONS:
+    arm = platform.machine().lower() == "arm64"
+    for version in (("1.9.0.4111",) if arm else VERSIONS):
         modules = HERE / "tools" / version / "bin"
         print(f"7z SFX {version}")
-        bundles.main(HERE, version, partial(pack, modules), max_processes=3, report=True)
+        bundles.main(HERE, version, partial(pack, modules), max_processes=3, report=True,
+                     arches=("arm64",) if arm else ("x86", "amd64"))
