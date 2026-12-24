@@ -25,4 +25,4 @@ if __name__ == "__main__":
         print(f"{HERE.name} {version}", flush=True)
         bindir = HERE / "tools" / version / "bin"
         bundles.main(HERE, version, partial(pack, bindir),
-                     machine="0x8664", launcher_args=("-q",))
+                     arches=checks.host_arches(), machine="0x8664", launcher_args=("-q",))
