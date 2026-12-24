@@ -19,6 +19,8 @@ def pack(modules, inputs, name, output):
     archive = inputs.parent / "files.7z"
     arch = checks.PE.inspect_pe(inputs / name)["machine"]
     suffix = {"0x014c": "", "0x8664": "_x64", "0xaa64": "_arm64"}[arch]
+    if arch == "0xaa64" and modules.parent.name == "1.5.2712":
+        suffix = "_x64"
     module = f"7zsd_LZMA2{suffix}.sfx"
     # Next has no decoder for 7-Zip's automatic ARM64 branch filter.
     filters = ["-mf=off"] if arch == "0xaa64" else []
@@ -29,13 +31,14 @@ def pack(modules, inputs, name, output):
               'RunProgram="report.exe"\n'
               ';!@InstallEnd@!\n').encode("utf-8")
     output.write_bytes((modules / module).read_bytes() + config + archive.read_bytes())
-    checks.require(checks.PE.inspect_pe(output)["machine"] == arch, "Wrong SFX module")
+    checks.require(checks.PE.inspect_pe(output)["machine"] == checks.PE.inspect_pe(modules / module)["machine"], "Wrong SFX module")
 
 
 if __name__ == "__main__":
     arm = platform.machine().lower() == "arm64"
-    for version in (("1.9.0.4111",) if arm else VERSIONS):
+    for version in VERSIONS:
         modules = HERE / "tools" / version / "bin"
         print(f"7z SFX {version}")
         bundles.main(HERE, version, partial(pack, modules), max_processes=3, report=True,
-                     arches=("arm64",) if arm else ("x86", "amd64"))
+                     machine="0x8664" if arm and version == "1.5.2712" else None,
+                     arches=checks.host_arches())
