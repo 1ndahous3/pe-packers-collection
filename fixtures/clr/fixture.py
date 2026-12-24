@@ -115,7 +115,7 @@ def verify(exe, arch, library=True):
     print(f"{arch}/{exe.name} PASS normal, wait" + (", dll-wait" if library else ""), flush=True)
 
 
-def build_app(work, dest, profile, arch, library=True, extra=()):
+def build_app(work, dest, profile, arch, library=True, extra=(), self_contained=False):
     project = work / "src"
     shutil.copytree(HERE / "src", project)
     args = ["dotnet", "publish", "Fixture.csproj", "-c", "Release", "-o", str(dest.resolve()),
@@ -124,7 +124,7 @@ def build_app(work, dest, profile, arch, library=True, extra=()):
     if profile == "net40":
         args += ["-p:PlatformTarget=" + CPU[arch]]
     else:
-        args += ["-r", "win-" + CPU[arch], "--self-contained", "false"]
+        args += ["-r", "win-" + CPU[arch], "--self-contained", str(self_contained).lower()]
     subprocess.run([*args, *extra], cwd=project, check=True, timeout=360)
 
 

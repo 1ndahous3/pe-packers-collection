@@ -23,7 +23,7 @@ packers/<packer-id>/
       src/
 ```
 
-`<version>` identifies the packer; use `0` when unknown. Use the same label across the three branches and create only the directories needed. For [managed inputs](../fixtures/clr/), include the framework in the case name, for example `fixture-net40-anycpu-exe` or `fixture-net10-arm64-exe`.
+`<version>` identifies the packer; use `0` when unknown. Use the same label across the three branches and create only the directories needed. For [managed inputs](../fixtures/clr/), include the framework in the case name, for example `fixture-net40-anycpu-exe` or `fixture-net10.0-arm64-exe`.
 
 ## File and directory purposes
 

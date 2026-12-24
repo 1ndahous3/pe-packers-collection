@@ -15,6 +15,12 @@ Public collections, inventories, and research resources used to seed this index:
 
 Sample contents and availability must be checked when importing a case.
 
+## Managed PE references
+
+- [.NETZ releases](https://github.com/madebits/msnet-netz-compressor/releases) and [MPRESS](https://web.archive.org/web/20150305181805/http://www.matcode.com/mpress.htm) cover compression of .NET Framework executables.
+- [Costura.Fody](https://github.com/Fody/Costura) documents embedding dependencies as resources. [LibZ](https://github.com/MiloszKrajewski/LibZ) also supports assembly containers. Both tools have versioned NuGet packages.
+- Microsoft's [single-file guide](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview) describes publish modes. The SDK's [manifest](https://github.com/dotnet/runtime/blob/v10.0.0/src/installer/managed/Microsoft.NET.HostModel/Bundle/Manifest.cs) and [file entry](https://github.com/dotnet/runtime/blob/v10.0.0/src/installer/managed/Microsoft.NET.HostModel/Bundle/FileEntry.cs) define assembly locations and compression metadata.
+
 ## Additional catalogs and acquisition leads
 
 The [SAC archiver catalog](https://www.sac.sk/files.php?d=7&l=) preserves standalone distributions including [JDPack](https://www.sac.sk/download/pack/jdpack.zip), [Software Compress](https://www.sac.sk/download/pack/softcomp.zip) and [PECompact](https://www.sac.sk/download/pack/pec2.zip). Verify the release and file format against the bundled manual.
