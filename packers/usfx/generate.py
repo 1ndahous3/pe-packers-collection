@@ -1,5 +1,6 @@
 """Generate or verify the shared Windows application bundles with Python 3."""
 from pathlib import Path
+import platform
 import sys
 
 sys.dont_write_bytecode = True
@@ -14,7 +15,7 @@ BIN = HERE / "tools" / VERSION / "bin"
 
 def pack(inputs, name, output):
     bundles.build_reporter(inputs, name)
-    arch = "x86" if checks.PE.inspect_pe(inputs / name)["machine"] == "0x014c" else "amd64"
+    arch = bundles.input_arch(inputs / name)
     stub = BIN / f"uSFX-{arch}.exe"
     result = checks.run([BIN / "uPack.exe", "--sfx", stub, "--entry", "report.exe",
                          output, inputs], inputs.parent)
@@ -22,4 +23,6 @@ def pack(inputs, name, output):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, max_processes=3, report=True, launcher_args=("-q",))
+    arches = ("arm64",) if platform.machine().lower() == "arm64" else ("x86", "amd64")
+    bundles.main(HERE, VERSION, pack, arches=arches, max_processes=3,
+                 report=True, launcher_args=("-q",))

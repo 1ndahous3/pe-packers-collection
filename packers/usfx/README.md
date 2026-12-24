@@ -6,9 +6,9 @@ uPack combines a native C++ launcher, an entry program name and a ZIP archive. u
 
 ## Versions and fixtures
 
-| Build | x86 | amd64 |
-| --- | --- | --- |
-| [2.0.0 with test arguments](tools/2.0.0-wait/bin/) | [EXE and application](packed-fixtures/2.0.0-wait/fixture-x86-exe/) | [EXE and application](packed-fixtures/2.0.0-wait/fixture-amd64-exe/) |
+| Build | x86 | amd64 | ARM64 |
+| --- | --- | --- | --- |
+| [2.0.0 with test arguments](tools/2.0.0-wait/bin/) | [EXE and application](packed-fixtures/2.0.0-wait/fixture-x86-exe/) | [EXE and application](packed-fixtures/2.0.0-wait/fixture-amd64-exe/) | [EXE and application](packed-fixtures/2.0.0-wait/fixture-arm64-exe/) |
 
 **Modified launcher.** Stock uSFX rejects unknown arguments. The [test change](fixture-args.patch) forwards only `--wait` and `--dll-wait` to the [reporter](../../tools/bundle_report.c). uPack is unchanged.
 
@@ -16,9 +16,11 @@ uPack combines a native C++ launcher, an entry program name and a ZIP archive. u
 
 ## Building and packing
 
-Use the linked checkout and apply `fixture-args.patch` at its root with `git apply`. Build the x64 uPack and both architectures of uSFX using the source lists in `xmake.lua`, including the bundled zlib and minizip. The tested build used MSVC 14.51, C17, C++17 and `/MT /O2`. Name the two modules `uSFX-x86.exe` and `uSFX-amd64.exe`.
+Use the linked checkout and apply `fixture-args.patch` at its root with `git apply`. Build uPack for x64 and uSFX for each target using the source lists in `xmake.lua`, including the bundled zlib and minizip. The tested build used MSVC 14.51, C17, C++17 and `/MT /O2`. Name each module `uSFX-<arch>.exe`.
 
-The [generator](generate.py) uses the matching module. It needs Python 3, MSVC and the Windows SDK. Verification uses `-q` to omit the progress messages.
+For ARM64 use the x64-hosted ARM64 compiler (`Hostx64/arm64`). The native ARM64 compiler in MSVC 14.51.36231 failed with C1001 while compiling `ufsx_archive.cpp`.
+
+The [generator](generate.py) selects ARM64 with native Python on Windows ARM64 and x86 plus amd64 on x64 Windows. Generation requires MSVC and the Windows SDK. Verification uses `-q` to omit the progress messages.
 
 ```powershell
 python packers/usfx/generate.py --output C:/Temp/usfx
