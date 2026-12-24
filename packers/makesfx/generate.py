@@ -26,5 +26,5 @@ def pack(version, inputs, name, output):
 if __name__ == "__main__":
     for version in VERSIONS:
         print(f"Make SFX {version}", flush=True)
-        bundles.main(HERE, version, partial(pack, version), machine="0x014c",
+        bundles.main(HERE, version, partial(pack, version), arches=checks.host_arches(), machine="0x014c",
                      max_processes=3, report=True)
