@@ -18,6 +18,15 @@ EXE = b"pe-fixture:basic-exe:ok\n"
 DLL = b"pe-fixture:basic-dll:ok\n"
 
 
+def host_bin(platform):
+    return "bin/Hostarm64" if platform == "arm64" else "bin/Hostx64"
+
+
+def input_arch(path):
+    machine = checks.PE.inspect_pe(path)["machine"]
+    return {"0x014c": "x86", "0x8664": "amd64", "0xaa64": "arm64"}[machine]
+
+
 def msvc(arch):
     """Locate the native compiler and matching Windows SDK for the test hosts."""
     import winreg
@@ -25,13 +34,14 @@ def msvc(arch):
     locations = subprocess.check_output(
         [vswhere, "-all", "-prerelease", "-products", "*", "-property", "installationPath", "-utf8"]
     ).decode("utf-8-sig").splitlines()
-    platform = "x64" if arch == "amd64" else "x86"
+    checks.require_host(arch)
+    platform = {"amd64": "x64", "x86": "x86", "arm64": "arm64"}[arch]
     with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows Kits\Installed Roots") as key:
         sdk = Path(winreg.QueryValueEx(key, "KitsRoot10")[0])
     def latest(paths):
         return max(paths, key=lambda p: tuple(int(n) for n in p.name.split(".")))
     vc = latest(p for base in locations for p in (Path(base) / "VC/Tools/MSVC").glob("*")
-                if (p / "bin/Hostx64" / platform / "cl.exe").is_file())
+                if (p / host_bin(platform) / platform / "cl.exe").is_file())
     inc = latest(p for p in (sdk / "Include").glob("10.*")
                  if (p / "um/windows.h").is_file() and (sdk / "Lib" / p.name / "um" / platform / "kernel32.lib").is_file())
     return vc, sdk, inc, platform
@@ -44,7 +54,7 @@ def build_host(arch, work):
     host = checks.ROOT / "packers/pebundle/bundle/dynamic.c"
     entry = "BundleEntry@0" if arch == "x86" else "BundleEntry"
     includes = [vc / "include", inc / "um", inc / "shared", inc / "ucrt"]
-    command = [vc / "bin/Hostx64" / platform / "cl.exe", "/nologo", "/std:c11", "/W4", "/WX",
+    command = [vc / host_bin(platform) / platform / "cl.exe", "/nologo", "/std:c11", "/W4", "/WX",
                "/utf-8", "/Od", "/Ob0", "/DNDEBUG", "/GS-", "/Zl", "/Oi-",
                *["/I" + str(p) for p in includes], host, src / "basic_exe.c", src / "secrets.c",
                "/Fe:host.exe", "/link", "/NODEFAULTLIB", "/INCREMENTAL:NO", "/DYNAMICBASE",
@@ -60,12 +70,12 @@ def build_host(arch, work):
 
 
 def build_reporter(inputs, name):
-    arch = "x86" if checks.PE.inspect_pe(inputs / name)["machine"] == "0x014c" else "amd64"
+    arch = input_arch(inputs / name)
     vc, sdk, inc, platform = msvc(arch)
     includes = [vc / "include", inc / "um", inc / "shared", inc / "ucrt"]
     libs = [vc / "lib" / platform, sdk / "Lib" / inc.name / "um" / platform,
             sdk / "Lib" / inc.name / "ucrt" / platform]
-    args = [vc / "bin/Hostx64" / platform / "cl.exe", "/nologo", "/W4", "/WX", "/O1",
+    args = [vc / host_bin(platform) / platform / "cl.exe", "/nologo", "/W4", "/WX", "/O1",
             "/std:c11", "/MT", *["/I" + str(p) for p in includes]]
     if name == "host.exe":
         args.append("/DWITH_DLL")
@@ -283,6 +293,7 @@ def main(here, version, pack, machine=None, max_processes=2, arches=("x86", "amd
     mode.add_argument("--verify-only", action="store_true", help="test the retained packages in fresh profiles")
     args = parser.parse_args()
     for arch in arches:
+        checks.require_host(arch)
         for bundle in (False, True):
             name = file_prefix + ("bundle.exe" if bundle else "packed.exe")
             case = Path(version) / f"fixture-{arch}-exe" / name
