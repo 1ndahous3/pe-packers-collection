@@ -9,7 +9,7 @@ Reusable PE analysis utilities and collection checks:
 
 Baseline build and verification helpers live in [fixtures/scripts](../fixtures/scripts); packer-specific helpers stay in their packer directories. Document each utility's dependencies, arguments and examples in its docstring and `--help`.
 
-Run the [event check tests](../fixtures/tests/test_application_errors.py) with `python -B -m unittest discover -s fixtures/tests` on Windows.
+Run the [event check](../fixtures/tests/test_application_errors.py) and [fixture matrix tests](../fixtures/tests/test_fixture_matrix.py) with `python -B -m unittest discover -s fixtures/tests` on Windows.
 
 ## Native fixture matrix
 
