@@ -21,10 +21,10 @@ def pack(tool, inputs, name, output):
 
 if __name__ == "__main__":
     arm = platform.machine().lower() == "arm64"
-    for version in (("1.0.7",) if arm else VERSIONS):
+    for version in VERSIONS:
         print(f"{HERE.name} {version}", flush=True)
         bindir = HERE / "tools" / version / "bin"
         tool = bindir / ("wrappe-arm64.exe" if arm else "wrappe.exe")
         bundles.main(HERE, version, partial(pack, tool),
-                     arches=("arm64",) if arm else ("x86", "amd64"),
+                     arches=checks.host_arches(),
                      machine="0xaa64" if arm else "0x8664")
