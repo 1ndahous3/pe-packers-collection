@@ -1,0 +1,47 @@
+{
+  "sdk": "10.0.405",
+  "files": {
+    "net40/anycpu": {
+      "app.exe": "32ab6055655e062e070efa2651b32643e8c6d7428b6146f73d0bd8543ac1bea0",
+      "app.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "basic.exe": "cd4f1e7d99e6417d0a67ea4af825c17c05811826d2cee3f8a3908efe39dce64f",
+      "basic.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "MarkerLib.dll": "fe3358fbc61d72a375d2d21bbcb1f1ece479ea8ddb5e10fdae9e47acc343bd00"
+    },
+    "net40/x86": {
+      "app.exe": "ab6423853a81179f87000f5728155b4e73c40b4552b4200400c9bdd5b3db2d3f",
+      "app.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "basic.exe": "1ae2c0366a19812373206762e39a36a00095eac07ed94a276a4676ec324a27d3",
+      "basic.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "MarkerLib.dll": "f56d76e9607de895b6057d53baa7207505d8e34d217c634da2cab5a67fd5b425"
+    },
+    "net40/amd64": {
+      "app.exe": "4b343d439147d40c5f65c8580d07684256c5f6bec0f11e353817db1acb11ed15",
+      "app.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "basic.exe": "e53a4aedcb82ef10f5c6f21128cf98fc25502b91627f5b662040c7a679519b97",
+      "basic.exe.config": "b1677d78346f02aa0ffaff28c796ba8f292ff801ec1a646909357a8298e372d2",
+      "MarkerLib.dll": "9996d511cd3d88eca641389cb3920610d34e130c4ae3256a9d8d1ce4751bd085"
+    },
+    "net10.0/x86": {
+      "app.deps.json": "57e05c320f5dcbf7f137c879aede04e9eeec7c89688615f721536ca892b49786",
+      "app.dll": "6b52106c52c1764c846d88bfeaa38281acf287689bc69dfe5ebdbf4e5d2adb04",
+      "app.exe": "b1ef6bb4b97db4a0a813a7fa818639f7435c255dd0d23d9e6247f57303a3adb6",
+      "app.runtimeconfig.json": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097",
+      "MarkerLib.dll": "c931e777016b3e6692b232d2e3185d9a211c2f241e860110176b7aef7c0ef3da"
+    },
+    "net10.0/amd64": {
+      "app.deps.json": "28f3d466fcbc096576793d0bbde33345b59fc9da45945f2ed4e8174c66321409",
+      "app.dll": "6b52106c52c1764c846d88bfeaa38281acf287689bc69dfe5ebdbf4e5d2adb04",
+      "app.exe": "c0b118624b5d31608f2480910c0db960ca0922b3c11156c55de7ecf57912923b",
+      "app.runtimeconfig.json": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097",
+      "MarkerLib.dll": "c931e777016b3e6692b232d2e3185d9a211c2f241e860110176b7aef7c0ef3da"
+    },
+    "net10.0/arm64": {
+      "app.deps.json": "9539031fe99c95d47b0a8bc10774122774bef4d830139ce2a5136cf32ba8dfd3",
+      "app.dll": "6b52106c52c1764c846d88bfeaa38281acf287689bc69dfe5ebdbf4e5d2adb04",
+      "app.exe": "b32fe7291be8c741fa9ca2fd9bf43d8818b3230e8f742e1c8450cce75f58bdcc",
+      "app.runtimeconfig.json": "c230a317a54dd960bcbeb5f347f52e18dc665a26f7efda2159fced9a5ac7e097",
+      "MarkerLib.dll": "c931e777016b3e6692b232d2e3185d9a211c2f241e860110176b7aef7c0ef3da"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName Condition="'$(WithLibrary)' == 'true'">app</AssemblyName>
+    <AssemblyName Condition="'$(WithLibrary)' != 'true'">basic</AssemblyName>
+    <DefineConstants Condition="'$(WithLibrary)' == 'true'">$(DefineConstants);WITH_LIBRARY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="exe.marker" LogicalName="fixture.marker" />
+    <ProjectReference Include="MarkerLib.csproj" Condition="'$(WithLibrary)' == 'true'" />
+  </ItemGroup>
+</Project>

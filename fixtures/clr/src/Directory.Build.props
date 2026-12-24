@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <FixtureTarget Condition="'$(FixtureTarget)' == ''">net40</FixtureTarget>
+    <TargetFramework>$(FixtureTarget)</TargetFramework>
+    <PlatformTarget Condition="'$(PlatformTarget)' == ''">AnyCPU</PlatformTarget>
+    <WithLibrary Condition="'$(WithLibrary)' == ''">true</WithLibrary>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <BaseIntermediateOutputPath>obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Fixture.cs" />
+  </ItemGroup>
+</Project>

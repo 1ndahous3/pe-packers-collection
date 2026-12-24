@@ -1,5 +1,9 @@
 # Shared PE fixtures
 
+See [managed PE fixtures](clr/) for .NET Framework and .NET 10, including Windows ARM64.
+
+## Native fixtures
+
 Small, benign, unpacked programs used as common inputs for static, dynamic and emulated unpacking tests. The matrix is **x86 / amd64 × EXE / DLL**, with shared C sources and behavior.
 
 The fixtures exercise basic loading, imports, relocations, entry points, data and DLL exports without CRT startup. Advanced scenarios such as TLS callbacks, C++ initialization and exception handling are outside this baseline.

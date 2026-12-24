@@ -124,13 +124,14 @@ DIET, LZEXE and F-XLOCK appear in UNP's DOS documentation. Doctor Web describes 
 | Excluded material | Reason |
 | --- | --- |
 | Named malware-specific packers and generic malware labels | Outside the reusable PE tool inventory. |
-| DOS/COM-only tools, data archivers, unpackers and compiler labels | Do not establish a tool that packs a native PE. Placement under DiE's `db/PE` is insufficient. |
-| Managed-only protectors and CLR wrappers without an established native payload path | Require a different recovery target and validation criteria. |
-| Script/language bundles and document/media viewers | Recover scripts, runtimes or embedded content rather than a pre-existing native PE. |
+| DOS/COM-only tools, data archivers, unpackers and compiler labels | Do not establish a tool that packs a PE. Placement under DiE's `db/PE` is insufficient. |
+| Script/language bundles and document/media viewers | The primary input is a script or document without a standalone PE or CLR assembly to recover. |
 | Anti-cheat and licensing component signatures | Component detection alone does not establish a reusable packing envelope. |
 | Signature masking and static-only obfuscation | Test detector robustness or deobfuscation without an established runtime unpacking layer. |
 | Shellcode injection wrappers | Pack an added payload rather than the original application. |
 | Generic or unresolved identities | Insufficient evidence for an independent packer family. |
+
+[Managed PE cases](fixtures/clr/) include compressed CLR executables, embedded assembly dependencies and .NET SDK single-file bundles. Identify the target framework and distinguish the outer PE architecture from the managed assembly platform. Verify the original markers and behavior. Report byte recovery separately for each assembly when the format preserves it. A native apphost alone does not demonstrate bundling.
 
 Native licensing envelopes, code virtualization and bundling remain eligible. [Appacker](https://github.com/SerGreen/Appacker) can bundle native applications despite its managed implementation. [Ryujin](https://github.com/keowu/Ryujin) includes code encryption and virtualization; [Alcatraz](https://github.com/weak1337/Alcatraz) and [xObf](https://github.com/d35ha/xObf) were excluded as static transformations.
 
