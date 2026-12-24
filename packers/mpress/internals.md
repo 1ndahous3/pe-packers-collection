@@ -33,3 +33,9 @@ An external unpacker needs to recover code/data, the original entry point and im
 With `-i` on these inputs, 0.99, 1.07 and 1.21 passed on both architectures. In 1.25, 1.27, 2.12, 2.15, 2.17 and 2.18 the amd64 EXE exited with `0xc0000005` and the amd64 DLL timed out on the normal call. Both x86 targets passed. In [2.01](https://web.archive.org/web/20110603073804id_/http://www.matcode.com/mpress.201.zip) the same failures affected both architectures. The compressed programs from 2.19 passed on both.
 
 These results describe the tested builds and input files. The ASLR flag alone cannot explain the failures. It survived in 1.21 and 1.25 and was cleared in 2.18 and 2.19.
+
+## Framework process architecture
+
+The x86 and AnyCPU inputs are both PE32. The x86 input has the CLR 32BITREQUIRED flag. All tested MPRESS versions dropped it, so the x86 cases reported x64 at runtime on the test PC and were discarded. MPRESS versions through 2.17 also changed the amd64 outer format to PE32 without that flag. Their managed entry points still ran as x64 on x64 Windows. Versions 2.18 and 2.19 emitted PE32+ for the amd64 input but stopped before reaching the fixture.
+
+To reproduce, use the native table's tool on a temporary copy of the standalone Framework EXE. Compare the CLR flags and the architecture printed on normal launch against the original. A successful packer exit alone does not verify the result.

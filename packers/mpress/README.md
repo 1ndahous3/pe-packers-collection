@@ -2,9 +2,9 @@
 
 [2.19 download mirror](https://raw.githubusercontent.com/requaos/mPress/d743977fabb820bb292b6ec41e9c15afa6ec97c8/mpress.exe) · [Archived 0.92 download](https://web.archive.org/web/20130324025912id_/http://www.matcode.com/mpress.092.zip) · [Archived vendor website](https://web.archive.org/web/20150305181805/http://www.matcode.com/mpress.htm) · [Vendor history](https://github.com/requaos/mPress/blob/d743977fabb820bb292b6ec41e9c15afa6ec97c8/History.txt)
 
-MPRESS compresses native PE32/PE32+ EXE/DLL files using LZMAT, with optional LZMA in later versions. This inventory covers the shared [PE fixtures](../../fixtures/README.md); .NET and Mach-O are outside its scope.
+MPRESS compresses native PE32/PE32+ executables and libraries and .NET Framework executables. The [shared inputs](../../fixtures/README.md) cover both families.
 
-## Versions and fixtures
+## Native versions and fixtures
 
 | Version / binary | Distribution | x86 fixtures | amd64 fixtures | Profile / notes |
 | --- | --- | --- | --- | --- |
@@ -24,9 +24,23 @@ All releases use `-i` and the default codec selection. For rows with only x86 re
 
 The vendor history starts at **0.71a** (test) and **0.72b** (first stable); earlier binaries than 0.92 were not recovered.
 
-All linked PEs use unchanged input copies and passed normal execution, wait-mode checks and all four secret checks on Windows x64 build 26100. Full secret markers are absent from packed bytes. DLL exports and `NX_COMPAT` survive; standard relocation directories do not. A retained ASLR flag alone does not establish working rebasing.
+All linked native PEs use unchanged input copies and passed normal execution, wait-mode checks and all four secret checks on Windows x64 build 26100. Full secret markers are absent from packed bytes. DLL exports and `NX_COMPAT` survive; standard relocation directories do not. A retained ASLR flag alone does not establish working rebasing.
 
 MPRESS has no native disk decompression command. External unpackers and recovered dumps have not been tested.
+
+## .NET Framework 4.0
+
+| MPRESS | AnyCPU EXE | x86 EXE | amd64 EXE |
+| --- | --- | --- | --- |
+| 0.92 through 2.17 | Passed | Ran as x64 | Passed with PE32 outer assembly |
+| 2.18 and 2.19 | Passed | Ran as x64 | Blocked on a `File is invalid.` dialog |
+
+The rows cover the releases listed above. Only cases that preserved the expected process architecture, output, markers and wait behavior are retained. The [CLR generator](generate_clr.py) uses the standalone [Framework EXE](../../fixtures/clr/) and the same `-i` option. MPRESS 2.19 explicitly rejected all three managed DLL inputs. No byte-for-byte recovery is claimed.
+
+```powershell
+python packers/mpress/generate_clr.py --output C:/Temp/mpress-clr
+python packers/mpress/generate_clr.py --verify-only
+```
 
 ## Auxiliary files
 

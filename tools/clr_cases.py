@@ -18,7 +18,7 @@ def tool(command, work, timeout=90):
     return result.stdout
 
 
-def main(here, versions, pack, inspect=None):
+def main(here, versions, pack, inspect=None, outer=None):
     """versions maps release labels to {architecture: tuple of output filenames}."""
     parser = argparse.ArgumentParser(description="Generate or verify managed test applications")
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -53,7 +53,7 @@ def main(here, versions, pack, inspect=None):
                     data = output.read_bytes()
                     clr.require(not data.startswith((source / files[0]).read_bytes()),
                                 f"Unchanged input: {case}")
-                    expected_machine = clr.MACHINE["amd64" if arch == "amd64" else "x86"]
+                    expected_machine = clr.MACHINE[outer or ("amd64" if arch == "amd64" else "x86")]
                     clr.require(clr.machine(output) == expected_machine, f"Wrong machine: {case}")
                     if inspect:
                         inspect(data, source, files)
