@@ -246,7 +246,7 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
 
 
 def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
-           extracts=True, **launch_options):
+           extracts=True, extracted_name=None, **launch_options):
     source, ref = checks.reference(arch, "exe")
     dll, _ = checks.reference(arch, "dll")
     data = package.read_bytes()
@@ -268,13 +268,13 @@ def verify(package, arch, bundle, original=None, machine=None, max_processes=2,
             return matches[0]
         if bundle:
             checks.require(recovered("basic.dll").read_bytes() == dll.read_bytes(), "Extracted DLL changed")
-            host = recovered("host.exe")
+            host = recovered(extracted_name or "host.exe")
             checks.require(checks.PE.inspect_pe(host)["machine"] == ref["pe"]["machine"],
                            "Wrong dependency host architecture")
             if original is not None:
                 checks.require(host.read_bytes() == original.read_bytes(), "Extracted host changed")
         else:
-            checks.require(recovered("basic.exe").read_bytes() == source.read_bytes(), "Extracted EXE changed")
+            checks.require(recovered(extracted_name or "basic.exe").read_bytes() == source.read_bytes(), "Extracted EXE changed")
     expected = DLL + EXE if bundle else EXE
     exercise(package, "", expected, max_processes=max_processes, **launch_options)
     exercise(package, "--wait", expected, inspect, max_processes, **launch_options)
