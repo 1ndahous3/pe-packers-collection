@@ -1,6 +1,7 @@
 """Generate or verify the shared Windows application bundles with Python 3."""
 from functools import partial
 from pathlib import Path
+import platform
 import sys
 
 sys.dont_write_bytecode = True
@@ -22,13 +23,14 @@ def pack(module, inputs, name, output):
     archive = inputs.parent / "fixture.7z"
     result = checks.run([ARCHIVER, "a", "-t7z", "-m0=lzma2", archive, "*"], inputs)
     checks.require(result.returncode == 0 and archive.is_file(), f"7zr failed: {result}")
-    arch = "x86" if checks.PE.inspect_pe(inputs / name)["machine"] == "0x014c" else "amd64"
+    arch = bundles.input_arch(inputs / name)
     stub = BIN / f"{module}-{arch}.sfx"
     output.write_bytes(stub.read_bytes() + archive.read_bytes())
 
 
 if __name__ == "__main__":
+    arches = ("arm64",) if platform.machine().lower() == "arm64" else ("x86", "amd64")
     for module in MODULES:
         print(module, flush=True)
         bundles.main(HERE, VERSION, partial(pack, module), max_processes=3,
-                     report=True, file_prefix=module.lower() + "-")
+                     report=True, arches=arches, file_prefix=module.lower() + "-")
