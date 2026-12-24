@@ -1,5 +1,6 @@
 """Generate or verify Windows application packages with Python 3."""
 import ctypes
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,7 +15,8 @@ import fixture_checks as checks
 import win_gui as gui
 
 VERSION = "1.0.3"
-TOOL = HERE / "tools" / VERSION / "bin/FileBundler.exe"
+ARM = platform.machine().lower() == "arm64"
+TOOL = HERE / "tools" / VERSION / "bin" / ("FileBundler-arm64.exe" if ARM else "FileBundler.exe")
 
 
 def pack(inputs, name, output):
@@ -49,4 +51,5 @@ def pack(inputs, name, output):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine="0x8664", max_processes=3, report=True)
+    bundles.main(HERE, VERSION, pack, arches=("arm64",) if ARM else ("x86", "amd64"),
+                 machine="0xaa64" if ARM else "0x8664", max_processes=3, report=True)
