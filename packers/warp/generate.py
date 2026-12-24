@@ -1,5 +1,6 @@
 """Generate or verify Windows application packages with Python 3."""
 from pathlib import Path
+import platform
 import sys
 
 sys.dont_write_bytecode = True
@@ -9,14 +10,17 @@ import bundle_checks as bundles
 import fixture_checks as checks
 
 VERSION = "0.3.0"
-TOOL = HERE / "tools" / VERSION / "bin" / "windows-x64.warp-packer.exe"
+ARM = platform.machine().lower() == "arm64"
+TARGET = "windows-arm64" if ARM else "windows-x64"
+TOOL = HERE / "tools" / VERSION / "bin" / f"{TARGET}.warp-packer.exe"
 
 
 def pack(inputs, name, output):
-    result = checks.run([TOOL, "--arch", "windows-x64", "--input_dir", inputs,
+    result = checks.run([TOOL, "--arch", TARGET, "--input_dir", inputs,
                          "--exec", name, "--output", output], inputs.parent)
     checks.require(result.returncode == 0 and output.exists(), f"Warp failed: {result}")
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine="0x8664")
+    bundles.main(HERE, VERSION, pack, arches=("arm64",) if ARM else ("x86", "amd64"),
+                 machine="0xaa64" if ARM else "0x8664")
