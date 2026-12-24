@@ -1,5 +1,6 @@
 """Generate or verify Windows application packages with Python 3."""
 from pathlib import Path
+import platform
 import sys
 
 sys.dont_write_bytecode = True
@@ -10,7 +11,9 @@ import fixture_checks as checks
 import win_gui as gui
 
 VERSION = "0.0.4"
-TOOL = HERE / "tools" / VERSION / "bin" / "win-appimg-cli-windows-x64.exe"
+ARM = platform.machine().lower() == "arm64"
+TARGET = "arm64" if ARM else "x64"
+TOOL = HERE / "tools" / VERSION / "bin" / f"win-appimg-cli-windows-{TARGET}.exe"
 
 
 def pack(inputs, name, output):
@@ -38,4 +41,5 @@ def compatibility(process):
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine="0x8664", on_start=compatibility)
+    bundles.main(HERE, VERSION, pack, arches=("arm64",) if ARM else ("x86", "amd64"),
+                 machine="0xaa64" if ARM else "0x8664", on_start=compatibility)
