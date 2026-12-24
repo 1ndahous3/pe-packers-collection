@@ -23,9 +23,9 @@ def pack(tool, inputs, name, output):
     bundles.build_reporter(inputs, name)
     config = inputs.parent / "config.txt"
     config.write_text("TempMode\nSetup=report.exe\n", encoding="ascii")
-    arm = bundles.input_arch(inputs / name) == "arm64"
-    if arm and output.name.startswith("zip-"):
-        output.write_bytes(tool.with_name("ZipArm64.SFX").read_bytes())
+    arm = tool.parent.name == "arm64"
+    if output.name.startswith("zip-"):
+        output.write_bytes(tool.with_name("ZipArm64.SFX" if arm else "Zip.SFX").read_bytes())
         with zipfile.ZipFile(output, "a", zipfile.ZIP_DEFLATED) as archive:
             archive.comment = config.read_bytes()
             for item in sorted(inputs.iterdir()):
@@ -38,12 +38,12 @@ def pack(tool, inputs, name, output):
 
 if __name__ == "__main__":
     arm = platform.machine().lower() == "arm64"
-    versions = {"7.30": "0xaa64"} if arm else VERSIONS
+    versions = dict(VERSIONS, **{"7.30": "0xaa64"}) if arm else VERSIONS
     for version, machine in versions.items():
         print(f"WinRAR SFX {version}", flush=True)
         folder = HERE / "tools" / version / "bin"
-        rar = folder / "arm64/Rar.exe" if arm else folder / "Rar.exe"
-        for prefix in (("", "zip-") if arm else ("",)):
+        rar = folder / "arm64/Rar.exe" if arm and version == "7.30" else folder / "Rar.exe"
+        for prefix in (("", "zip-") if version == "7.30" else ("",)):
             bundles.main(HERE, version, partial(pack, rar), machine=machine,
-                         arches=("arm64",) if arm else ("x86", "amd64"),
+                         arches=checks.host_arches(),
                          file_prefix=prefix, max_processes=3, report=True, argument_prefix="-sp")
