@@ -1,5 +1,6 @@
 """Generate or verify the shared Windows application bundles with Python 3."""
 import os
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -26,6 +27,16 @@ def pack(inputs, name, output):
         shutil.copyfile(source / filename, stub / filename)
     main = stub / "src" / "main.rs"
     text = main.read_text(encoding="utf-8")
+    arm = bundles.input_arch(inputs / name) == "arm64"
+    if arm:
+        # close-file pulls in winapi 0.2.8, whose pointer aliases exclude ARM64.
+        manifest = stub / "Cargo.toml"
+        deps = manifest.read_text(encoding="utf-8")
+        dependency = 'close-file = "0.1.0"'
+        checks.require(deps.count(dependency) == 1 and text.count("use close_file::Closable;") == 1
+                       and text.count("file.close();") == 1, "Unexpected close-file usage")
+        manifest.write_text(deps.replace(dependency, ""), encoding="utf-8")
+        text = text.replace("use close_file::Closable;", "").replace("file.close();", "drop(file);")
     before = ".current_dir(original_exe_dir)"
     checks.require(text.count(before) == 1, "Expected the documented launcher revision")
     # Upstream drops all arguments. Only the two fixture wait modes are needed.
@@ -39,10 +50,14 @@ def pack(inputs, name, output):
         shutil.copyfile(inputs / "basic.dll", extra / "basic.dll")
         cmd.extend(["-e", extra])
     env = dict(os.environ, CARGO_BUILD_JOBS="4", CARGO_TARGET_DIR=str(stub / "target"))
-    subprocess.run(cmd, check=True, timeout=360, env=env, cwd=work,
-                   creationflags=subprocess.CREATE_NO_WINDOW)
+    result = subprocess.run(cmd, timeout=900 if arm else 360, env=env, cwd=work,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    checks.require(result.returncode == 0, result.stdout.decode("utf-8", errors="replace"))
     shutil.copyfile(built, output)
 
 
 if __name__ == "__main__":
-    bundles.main(HERE, VERSION, pack, machine="0x8664")
+    arm = platform.machine().lower() == "arm64"
+    bundles.main(HERE, VERSION, pack, arches=("arm64",) if arm else ("x86", "amd64"),
+                 machine="0xaa64" if arm else "0x8664")
