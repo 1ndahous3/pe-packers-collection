@@ -1,6 +1,7 @@
 """Generate or check the shared PE fixtures on Windows."""
 import argparse
 import os
+import platform
 import subprocess
 import tempfile
 from pathlib import Path
@@ -41,7 +42,10 @@ def main():
     mode.add_argument("--output", type=Path)
     mode.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    for arch, goarch in (("x86", "386"), ("amd64", "amd64")):
+    arm = platform.machine().lower() == "arm64"
+    targets = (("arm64", "arm64"),) if arm else (("x86", "386"), ("amd64", "amd64"))
+    for arch, goarch in targets:
+        checks.require_host(arch)
         original, ref = checks.reference(arch, "exe")
         case = Path(VERSION) / f"fixture-{arch}-exe" / "packed.exe"
         if args.verify_only:
