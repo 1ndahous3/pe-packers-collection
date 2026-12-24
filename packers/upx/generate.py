@@ -137,6 +137,11 @@ def generate_case(upx, flags, output, work, pe, arch, kind, verification, header
         run([str(upx), "--no-env", "--no-progress", *flags,
              "-o", packed.name, original.name], work)
     CHECK.require_packed(packed.read_bytes(), original)
+    if arch == "arm64":
+        packed_pe = pe.inspect_pe(packed)
+        for field in ("machine", "optional_header", "kind", "exports", "clr_size"):
+            if packed_pe[field] != reference["pe"][field]:
+                raise ValueError(f"Packed ARM64 PE differs in {field}")
     run([str(upx), "--no-env", "-l", packed.name], work)
     CHECK.normal(packed, arch, kind, timeout=30)
     CHECK.WAIT.check_fixture(packed, arch, kind)
@@ -281,8 +286,8 @@ def main():
                         help="Version output directory (default: packed-fixtures/<version>).")
     parser.add_argument("--pack-arg", action="append",
                         help="Repeat as --pack-arg=-9; replaces the default compression arguments.")
-    parser.add_argument("--arch", choices=("x86", "amd64"), action="append",
-                        help="Select an architecture; repeat for both (default: both).")
+    parser.add_argument("--arch", choices=("x86", "amd64", "arm64"), action="append",
+                        help="Select one or more architectures (default x86 and amd64).")
     parser.add_argument("--verification", choices=("native", "legacy-pe"), default="native",
                         help="legacy-pe expects unimplemented -t/-d and checks packed execution.")
     parser.add_argument("--check-header-loss", action="store_true",
@@ -310,6 +315,8 @@ def main():
     defaults = ["-9"] if args.verification == "legacy-pe" else DEFAULT_PACK_ARGS
     flags = args.pack_arg if args.pack_arg is not None else defaults
     architectures = list(dict.fromkeys(args.arch or ("x86", "amd64")))
+    for arch in architectures:
+        CHECK.require_host(arch)
     print(f"UPX {args.version}; executable SHA-256: {digest}")
     if reader != upx:
         print(f"Restore with UPX {args.restore_version}")

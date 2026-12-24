@@ -70,6 +70,19 @@ All listed packages passed normal and wait-mode checks. Native PE recovery is av
 
 Only packed PEs are kept under `packed-fixtures/`. No imported samples are present. Rare tools and the [0.82 distribution archive](tools/0.82/upx082w.zip) are preserved locally.
 
+## Windows ARM64
+
+[5.3.0 EXE](packed-fixtures/5.3.0/fixture-arm64-exe/) and [DLL](packed-fixtures/5.3.0/fixture-arm64-dll/) · [5.3.1 EXE](packed-fixtures/5.3.1/fixture-arm64-exe/) and [DLL](packed-fixtures/5.3.1/fixture-arm64-dll/)
+
+Both releases compressed the [ARM64 originals](../../fixtures/bin/arm64/) with the same settings as amd64. The packed and restored files passed normal and wait checks on Windows ARM64. Native decompression recovered all markers, the entry point and DLL exports. The restored files differed from the originals.
+
+Run with native Python on Windows ARM64. Repeat with `5.3.0` for the first supported release.
+
+```powershell
+python packers/upx/generate.py --version 5.3.1 --arch arm64
+python packers/upx/generate.py --version 5.3.1 --arch arm64 --verify-only
+```
+
 ## Auxiliary files
 
 - [generate.py](generate.py) — fixture generation and verification.
