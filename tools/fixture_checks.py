@@ -47,6 +47,17 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def host_arches():
+    """Native fixture inputs tested on this Windows host, including x86 via WOW64."""
+    if platform.system() == "Windows":
+        machine = platform.machine().lower()
+        if machine == "arm64":
+            return ("arm64",)
+        if machine in ("amd64", "x86_64"):
+            return ("x86", "amd64")
+    raise RuntimeError("Use native 64-bit Python on Windows x64 or ARM64")
+
+
 def require_host(arch):
     if arch == "arm64":
         require(platform.system() == "Windows" and platform.machine().lower() == "arm64",

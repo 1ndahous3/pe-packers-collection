@@ -239,8 +239,18 @@ def exercise(package, argument, expected, inspect=None, max_processes=2, on_star
                     if inspect:
                         inspect(work)
         finally:
-            # Job close terminates children asynchronously. Let Windows release their image handles.
+            # Windows can hold the launcher's image after job termination.
+            # Retry removal of this private copy only, never the application run.
+            deadline = time.monotonic() + 10
             time.sleep(0.35)
+            while app.exists():
+                try:
+                    app.unlink()
+                    break
+                except PermissionError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.25)
             if reported:
                 check_report_window(work)
 

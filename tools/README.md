@@ -11,6 +11,17 @@ Baseline build and verification helpers live in [fixtures/scripts](../fixtures/s
 
 Run the [event check tests](../fixtures/tests/test_application_errors.py) with `python -B -m unittest discover -s fixtures/tests` on Windows.
 
+## Native fixture matrix
+
+Run [fixture_matrix.py](fixture_matrix.py) from the collection root. It reads the outer PE machine without executing files. Columns identify the shared inputs. Cells show the outer architecture and an optional file count. A dash means no retained file. Check the packer README for test results. [CLR inputs](../fixtures/clr/) are separate.
+
+```powershell
+python tools/fixture_matrix.py --gaps --variants
+python tools/fixture_matrix.py winrar-sfx 7zs
+```
+
+`--gaps` compares filenames within one version and input kind before grouping them. It only lists profiles present on at least one architecture. Different filenames can represent deliberately different settings.
+
 ## Native application bundles
 
 [bundle_checks.py](bundle_checks.py) supports packer-specific generators on Windows x64 and native ARM64. Generation uses Python 3, Visual Studio with matching MSVC tools and a Windows 10 or later SDK. Verification uses Python and built-in Windows tools. Run the commands in each packer's README.
@@ -19,4 +30,4 @@ Each architecture has a stock EXE and an additional host built from the [DLL con
 
 Launchers that discard standard output use a [console test host](bundle_report.c) to record the fixture output and exit status in the private test directory. For detached launchers such as [Touchify SFX](../packers/touchify-sfx/), wait checks also verify that the host keeps the file open for writing.
 
-A short-lived reporter can finish before Windows Terminal connects. After a successful normal run, [the window check](check_report_window.ps1) uses Windows PowerShell to log and close a single-tab, single-pane Terminal window only if its title and English error message match this run's exact reporter path and `0x800700E8`. The check confirms that the Win32 window handle is gone and warns if the window persists. Other windows and Terminal settings are left alone.
+A short-lived reporter can finish before Windows Terminal connects. After a successful normal run, [the window check](check_report_window.ps1) uses Windows PowerShell to log and close a single-tab, single-pane Terminal window only if its title and English error message identify the current run's reporter and `0x800700E8`. The title must contain the full path even if the message uses `.\report.exe`. The check confirms that the Win32 window handle is gone and warns if the window persists. Other windows and Terminal settings are left alone.

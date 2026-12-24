@@ -28,7 +28,9 @@ try {
     $text = $panes[0].GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
     $line = $text.DocumentRange.GetText(1024).Trim()
     $quoted = $prefix + '"' + $title + '"'
-    if ($line -cne ($prefix + $title + "']") -and
+    # 7zS starts .\report.exe. The title must still match this test's exact path.
+    $relative = $prefix + '.\' + (Split-Path -Leaf $title) + "']"
+    if ($line -cne $relative -and $line -cne ($prefix + $title + "']") -and
         $line -cne ($quoted + "']") -and $line -cne ($quoted + " ']")) { return }
     $tabs = $window.FindAll($descendants, $tab)
     if ($tabs.Count -ne 1 -or $tabs[0].Current.Name -cne $title -or
