@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net40</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>app</AssemblyName>
+    <DebugType>none</DebugType>
+    <FodyGenerateXsd>false</FodyGenerateXsd>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Fody" Version="6.9.3" PrivateAssets="all" />
+    <PackageReference Include="Costura.Fody" Version="6.2.0" PrivateAssets="all" />
+    <Reference Include="MarkerLib">
+      <HintPath>MarkerLib.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="StageFixture" DependsOnTargets="ResolveReferences">
+    <Copy SourceFiles="app.exe" DestinationFiles="@(IntermediateAssembly)" />
+  </Target>
+  <Target Name="PackFixture" DependsOnTargets="StageFixture;FodyTarget">
+    <Copy SourceFiles="@(IntermediateAssembly)" DestinationFiles="bundle.exe" />
+  </Target>
+</Project>
