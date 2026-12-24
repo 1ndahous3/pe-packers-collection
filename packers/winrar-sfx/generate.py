@@ -1,6 +1,8 @@
 """Generate or verify Windows application packages with Python 3."""
 from functools import partial
 from pathlib import Path
+import platform
+import zipfile
 import sys
 
 sys.dont_write_bytecode = True
@@ -21,13 +23,27 @@ def pack(tool, inputs, name, output):
     bundles.build_reporter(inputs, name)
     config = inputs.parent / "config.txt"
     config.write_text("TempMode\nSetup=report.exe\n", encoding="ascii")
-    result = checks.run([tool, "a", "-cfg-", "-sfx", "-z" + str(config), output, "*"], inputs)
+    arm = bundles.input_arch(inputs / name) == "arm64"
+    if arm and output.name.startswith("zip-"):
+        output.write_bytes(tool.with_name("ZipArm64.SFX").read_bytes())
+        with zipfile.ZipFile(output, "a", zipfile.ZIP_DEFLATED) as archive:
+            archive.comment = config.read_bytes()
+            for item in sorted(inputs.iterdir()):
+                archive.write(item, item.name)
+        return
+    module = "-sfxDefaultArm64.SFX" if arm else "-sfx"
+    result = checks.run([tool, "a", "-cfg-", module, "-z" + str(config), output, "*"], inputs)
     checks.require(result.returncode == 0 and output.exists(), f"RAR failed: {result}")
 
 
 if __name__ == "__main__":
-    for version, machine in VERSIONS.items():
+    arm = platform.machine().lower() == "arm64"
+    versions = {"7.30": "0xaa64"} if arm else VERSIONS
+    for version, machine in versions.items():
         print(f"WinRAR SFX {version}", flush=True)
-        rar = HERE / "tools" / version / "bin/Rar.exe"
-        bundles.main(HERE, version, partial(pack, rar), machine=machine,
-                     max_processes=3, report=True, argument_prefix="-sp")
+        folder = HERE / "tools" / version / "bin"
+        rar = folder / "arm64/Rar.exe" if arm else folder / "Rar.exe"
+        for prefix in (("", "zip-") if arm else ("",)):
+            bundles.main(HERE, version, partial(pack, rar), machine=machine,
+                         arches=("arm64",) if arm else ("x86", "amd64"),
+                         file_prefix=prefix, max_processes=3, report=True, argument_prefix="-sp")
