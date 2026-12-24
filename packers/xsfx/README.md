@@ -14,7 +14,11 @@ Both EXE inputs can be recovered byte for byte from the XZ stream. Only the amd6
 
 ## Windows ARM64
 
-The x64 CLI targeting `aarch64-pc-windows-msvc` produced an ARM64 EXE. Its XZ payload matched the [original](../../fixtures/bin/arm64/basic.exe) byte for byte. On Windows ARM64 build 22631 the launcher returned 1 with `SFX stub error` before the fixture printed anything. The [native ARM64 CLI](https://github.com/ratushnyi-labs/xsfx/releases/download/v0.2.0/xsfx-aarch64-pc-windows-msvc.zip) itself failed with the same error before packing. Neither run yielded a working case.
+On Windows ARM64 build 22631 the [native fixture](../../fixtures/bin/arm64/basic.exe) passed. The x64 CLI targeting `aarch64-pc-windows-msvc` produced an ARM64 EXE whose XZ payload matched the original byte for byte. The launcher returned 1 with `SFX stub error` before any fixture output.
+
+The [release workflow](https://github.com/ratushnyi-labs/xsfx/blob/v0.2.0/.github/workflows/release.yml#L188-L233) packs the CLI itself. With no arguments on the same host, the official x64 CLI printed usage while the [ARM64 CLI](https://github.com/ratushnyi-labs/xsfx/releases/download/v0.2.0/xsfx-aarch64-pc-windows-msvc.zip) reproduced the error. Both returned 1. Both ZIP hashes matched the release metadata. The ARM64 CLI's XZ stream decoded completely and both PE headers reported ARM64.
+
+The failure reproduces independently of the fixture. The [launcher](https://github.com/ratushnyi-labs/xsfx/blob/v0.2.0/src/bin/stub.rs#L10-L14) reports the same message for all startup errors. The exact cause remains unconfirmed. No ARM64 output is retained.
 
 ## Building and packing
 
