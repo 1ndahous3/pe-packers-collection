@@ -1,5 +1,6 @@
 """Generate or check the shared PE fixtures on Windows."""
 import argparse
+import platform
 import tempfile
 import sys
 from pathlib import Path
@@ -11,13 +12,14 @@ import bundle_checks as bundles
 import fixture_checks as checks
 
 VERSION = "0.4.0"
-TOOL = HERE / "tools" / VERSION / "bin" / "upxz.exe"
+BIN = HERE / "tools" / VERSION / "bin"
 
 
 def verify(package, arch, original, ref):
     data = package.read_bytes()
     info = checks.PE.inspect_pe(package)
-    checks.require(info["kind"] == "EXE" and info["machine"] == "0x8664",
+    machine = "0xaa64" if arch == "arm64" else "0x8664"
+    checks.require(info["kind"] == "EXE" and info["machine"] == machine,
                    "Unexpected launcher type")
     checks.require_packed(data, original)
 
@@ -38,7 +40,10 @@ def main():
     mode.add_argument("--output", type=Path)
     mode.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
-    for arch in ("x86", "amd64"):
+    arm = platform.machine().lower() == "arm64"
+    tool = BIN / ("upxz-arm64.exe" if arm else "upxz.exe")
+    for arch in (("arm64",) if arm else ("x86", "amd64")):
+        checks.require_host(arch)
         original, ref = checks.reference(arch, "exe")
         for codec, flags in (("zstd", []), ("gzip", ["--gz"])):
             case = Path(VERSION) / f"fixture-{arch}-exe" / f"{codec}.exe"
@@ -47,7 +52,7 @@ def main():
                 continue
             with tempfile.TemporaryDirectory(prefix="upxz-build-") as directory:
                 output = Path(directory) / case.name
-                result = checks.run([TOOL, "-c", *flags, original, "-o", output], directory, timeout=30)
+                result = checks.run([tool, "-c", *flags, original, "-o", output], directory, timeout=30)
                 checks.require(result.returncode == 0 and output.is_file(), f"upxz failed: {result}")
                 verify(output, arch, original, ref)
                 checks.publish(output.read_bytes(), args.output / case)
